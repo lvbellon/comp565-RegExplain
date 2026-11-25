@@ -1,0 +1,15 @@
+# Virtual environments (ours lives at C:\venvs\regexplain, outside OneDrive)
+.venv*/
+venv/
+
+# Leftovers from a broken OneDrive sync
+.git.broken/
+
+# Generated data and model weights (see handoff: never commit these)
+data/
+models/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
