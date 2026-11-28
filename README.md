@@ -118,6 +118,25 @@ editable window**, which is what makes the table comparable. Outputs land in
 If DiCE ever returns nothing, add `--probe` to print the loss components
 **before** touching a hyperparameter (PDF Section 6).
 
+**A result that contradicts the handout.** PDF Section 3 says to expect a
+*lower* motif creation rate on Tier 1. We measure the opposite for two of the
+three methods (genetic 69.0% vs 30.0%, greedy 34.5% vs 6.5%). The explanation
+is measurable, and `python src/e3_tier_gap.py` reproduces it:
+
+| | Tier 0 (GATA1) | Tier 1 (CTCF) |
+|---|---|---|
+| mean GC of query sequences | 0.395 | 0.567 |
+| median best-hit p-value of the originals | 2.8e-03 | 1.8e-03 |
+| originals already at p < 1e-3 | 10/50 | 18/50 |
+
+Tier 1 negatives are dinucleotide shuffles **of the positives**. The shuffle
+destroys motif syntax but preserves the exact GC- and CpG-rich composition of
+real CTCF peaks, which is the composition the CTCF PWM is built from, so the
+originals start closer to threshold and a couple of edits push them over. The
+Tier 0 background (A/C/G/T = 0.3/0.2/0.2/0.3) has no relationship to GATA1.
+This is a limitation of dinucleotide-shuffled negatives as a *counterfactual*
+testbed, and belongs in the discussion section.
+
 ### Seeds
 
 | What | Seed |

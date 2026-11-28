@@ -1,0 +1,4 @@
+,n_inputs,k,n_returned,pct_valid,pct_in_class,pct_unique,sparsity_median_edits,sparsity_iqr,window_fraction_rewritten,proximity_1_minus_dh_over_L,gc_change_median,gc_change_iqr,diversity_mean_pairwise_hamming,motif_creation_rate_pct,motif_creation_rate_eligible_pct,originals_with_existing_hit_pct,log10_pvalue_drop_median,log10_pvalue_drop_median_when_created,transferability_pct,seconds_per_query
+gradient,50,4,193,96.0,100.0,99.5,8.0,"[5.0, 11.0]",0.195,0.921,0.0,"[-0.0198, 0.0198]",10.22,62.5,69.8,10.4,1.07,1.9,98.4,42.935
+genetic,50,4,200,100.0,100.0,100.0,26.0,"[25.0, 26.25]",0.634,0.743,0.0099,"[-0.0198, 0.0495]",27.94,69.0,76.7,10.0,1.02,1.72,95.5,86.513
+greedy,50,4,200,82.5,100.0,82.5,2.0,"[1.0, 3.0]",0.049,0.98,0.0099,"[0.0, 0.0099]",3.05,34.5,38.8,10.9,0.0,0.48,87.9,0.318
