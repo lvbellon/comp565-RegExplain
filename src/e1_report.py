@@ -108,7 +108,7 @@ def logo(ax, pfm, bg, title):
 def main():
     os.makedirs(OUT, exist_ok=True)
     ctcf = read_meme(os.path.join(ROOT, "tier1_CTCF_K562.meme"))
-    rows, summary, cal = [], {}, []
+    rows, summary, cal, r_dist = [], {}, [], []
     for name, tier, data, motif_name in MODELS:
         model = load_model(f"models/{name}.pt")
         meta = json.load(open(f"{OUT}/{name}_metrics.json"))
@@ -135,13 +135,21 @@ def main():
                            "information_bits": [info_content(p, bg) for p in pfms], "n_sites": nsites})
         df = df.sort_values("pearson_r", ascending=False)
         df.to_csv(f"{OUT}/filter_match_{name}.csv", index=False, float_format="%.4f")
+        # Report the distribution, not just a count above a threshold: the count is
+        # sensitive to MATCH_R, the median and IQR are not. (PDF: show distributions.)
+        q25, med, q75 = (float(df.pearson_r.quantile(q)) for q in (0.25, 0.5, 0.75))
         n_match = int((df.pearson_r >= MATCH_R).sum())
+        r_dist.append((name, df.pearson_r.to_numpy(), motif_name, med))
         summary[name] = {**row, "known_motif": motif_name, "filters_total": len(pfms),
-                         f"filters_matching_r>={MATCH_R}": n_match,
+                         "median_filter_r": round(med, 3),
+                         "iqr_filter_r": [round(q25, 3), round(q75, 3)],
                          "best_filter_r": round(float(df.pearson_r.iloc[0]), 3),
-                         "median_filter_r": round(float(df.pearson_r.median()), 3)}
+                         "match_threshold": MATCH_R,
+                         f"filters_matching_r>={MATCH_R}": n_match,
+                         "note": "the threshold count is secondary; MATCH_R is arbitrary, so quote the median and IQR"}
         print(f"{name}: AUROC {row['test_auroc']}  AUPRC {row['test_auprc']}  "
-              f"filters matching {motif_name} (r>={MATCH_R}): {n_match}/{len(pfms)}, best r {df.pearson_r.iloc[0]:.3f}")
+              f"filter r vs {motif_name}: median {med:.3f} (IQR {q25:.3f}-{q75:.3f}), "
+              f"best {df.pearson_r.iloc[0]:.3f}, {n_match}/{len(pfms)} at r>={MATCH_R}")
 
         # Figure: known motif + top 8 filters by match.
         top = df.head(8)
@@ -153,7 +161,7 @@ def main():
         for ax in axes[1 + len(top):]:
             ax.axis("off")
         fig.suptitle(f"{name}: first-layer filters closest to {motif_name.split()[0]} "
-                     f"({n_match}/{len(pfms)} with r ≥ {MATCH_R})", fontsize=9, x=0.01, ha="left")
+                     f"(median r over all {len(pfms)} filters = {med:.2f})", fontsize=9, x=0.01, ha="left")
         fig.tight_layout()
         fig.savefig(f"{OUT}/filters_{name}.png", dpi=200)
         plt.close(fig)
@@ -169,8 +177,29 @@ def main():
     ax.grid(color="#eee", lw=0.6); ax.legend(frameon=False, fontsize=7.5)
     fig.tight_layout(); fig.savefig(f"{OUT}/calibration.png", dpi=200); plt.close(fig)
 
+    # How well layer 1 recovered the motif, as a distribution over all 64 filters.
+    # Small multiples rather than overlaid histograms: the three distributions
+    # differ in shape, and the Tier 0 / Tier 1 contrast is the point of the figure.
+    fig, axes = plt.subplots(len(r_dist), 1, figsize=(4.6, 4.2), sharex=True)
+    lo = min(0.4, float(min(r.min() for _, r, _, _ in r_dist)))
+    bins = np.linspace(np.floor(lo * 10) / 10, 1.0, 25)
+    for ax, (name, r, motif_name, med), c in zip(axes, r_dist, COLORS):
+        ax.hist(r, bins=bins, color=c, edgecolor="white", linewidth=0.5)
+        ax.axvline(med, color="#222", lw=1.5, ls="--")
+        # Label inside the axes: to the left of the line when the median sits near the edge.
+        right = med < 0.75
+        ax.annotate(f"median {med:.2f}", xy=(med, ax.get_ylim()[1] * 0.86),
+                    xytext=(4 if right else -4, 0), textcoords="offset points",
+                    ha="left" if right else "right", fontsize=7.5, color="#222")
+        ax.set_title(f"{name}  vs {motif_name}", fontsize=8, loc="left")
+        ax.set_ylabel("filters"); ax.grid(axis="y", color="#eee", lw=0.6)
+    axes[-1].set_xlabel("Pearson r between filter PFM and the known motif (best offset and strand)")
+    fig.suptitle("Layer-1 motif recovery: all 64 filters per model", fontsize=9, x=0.01, ha="left")
+    fig.tight_layout(); fig.savefig(f"{OUT}/filter_match_distribution.png", dpi=200); plt.close(fig)
+
     json.dump(summary, open(f"{OUT}/e1_summary.json", "w"), indent=2)
-    print(f"wrote {OUT}/e1_metrics.csv, calibration.png, filters_*.png, e1_summary.json")
+    print(f"wrote {OUT}/e1_metrics.csv, calibration.png, filters_*.png, "
+          f"filter_match_distribution.png, e1_summary.json")
 
 
 if __name__ == "__main__":

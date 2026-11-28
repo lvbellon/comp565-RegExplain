@@ -12,9 +12,15 @@
     "motif_information_bits": 8.54,
     "known_motif": "GATA1",
     "filters_total": 64,
-    "filters_matching_r>=0.75": 48,
+    "median_filter_r": 0.934,
+    "iqr_filter_r": [
+      0.813,
+      0.988
+    ],
     "best_filter_r": 1.0,
-    "median_filter_r": 0.934
+    "match_threshold": 0.75,
+    "filters_matching_r>=0.75": 48,
+    "note": "the threshold count is secondary; MATCH_R is arbitrary, so quote the median and IQR"
   },
   "tier0_seed2": {
     "model": "tier0_seed2",
@@ -29,9 +35,15 @@
     "motif_information_bits": 8.54,
     "known_motif": "GATA1",
     "filters_total": 64,
-    "filters_matching_r>=0.75": 45,
+    "median_filter_r": 0.953,
+    "iqr_filter_r": [
+      0.665,
+      0.997
+    ],
     "best_filter_r": 1.0,
-    "median_filter_r": 0.953
+    "match_threshold": 0.75,
+    "filters_matching_r>=0.75": 45,
+    "note": "the threshold count is secondary; MATCH_R is arbitrary, so quote the median and IQR"
   },
   "tier1_seed1": {
     "model": "tier1_seed1",
@@ -44,8 +56,14 @@
     "train_seconds": 334.7,
     "known_motif": "CTCF (JASPAR MA0139.2)",
     "filters_total": 64,
-    "filters_matching_r>=0.75": 29,
+    "median_filter_r": 0.723,
+    "iqr_filter_r": [
+      0.588,
+      0.874
+    ],
     "best_filter_r": 0.969,
-    "median_filter_r": 0.723
+    "match_threshold": 0.75,
+    "filters_matching_r>=0.75": 29,
+    "note": "the threshold count is secondary; MATCH_R is arbitrary, so quote the median and IQR"
   }
 }
