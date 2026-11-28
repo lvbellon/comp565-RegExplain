@@ -141,17 +141,24 @@ def generate_cfs(exp, query_df, method, total_CFs=4, features_to_vary=None):
 
 
 # --------------------------------------------------------------- greedy baseline
-def greedy_cf(cnn, seq, window=WINDOW, max_edits=None, threshold=0.5):
+def greedy_cf(cnn, seq, window=WINDOW, max_edits=None, threshold=0.5, rank=0):
     """Repeatedly make the single substitution that most raises P(bound).
 
     Returns (edited sequence, list of (position, old base, new base), P(bound)).
     Stops when the label flips or no substitution helps.
+
+    `rank` picks the rank-th best substitution for the FIRST edit only and then
+    continues greedily. Plain greedy is deterministic and yields one
+    counterfactual per input, so rank=0..k-1 is how we obtain k of them for the
+    diversity metric. It is a restart strategy, not a different algorithm;
+    the report says so.
     """
     seq = np.array(seq, dtype=np.int8)
     lo, hi = window
     max_edits = max_edits or (hi - lo)
     edits = []
     p = float(predict_proba(cnn, onehot(seq[None]))[0])
+    first = True
     while p < threshold and len(edits) < max_edits:
         cands, meta = [], []
         for pos in range(lo, hi):
@@ -163,7 +170,9 @@ def greedy_cf(cnn, seq, window=WINDOW, max_edits=None, threshold=0.5):
                 cands.append(alt)
                 meta.append((pos, int(seq[pos]), b))
         scores = predict_proba(cnn, onehot(np.stack(cands)))
-        best = int(np.argmax(scores))
+        order = np.argsort(-scores)
+        best = int(order[min(rank, len(order) - 1)] if first else order[0])
+        first = False
         if scores[best] <= p:
             break                                   # no single edit improves it
         pos, old, new = meta[best]
