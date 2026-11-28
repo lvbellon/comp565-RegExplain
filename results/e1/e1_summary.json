@@ -1,0 +1,51 @@
+{
+  "tier0_seed1": {
+    "model": "tier0_seed1",
+    "tier": 0,
+    "seed": 1,
+    "data": "data/tier0.npz",
+    "test_auroc": 0.9397,
+    "test_auprc": 0.9514,
+    "best_epoch": 28,
+    "train_seconds": 161.4,
+    "pwm_ceiling_test_auroc": 0.9537,
+    "motif_information_bits": 8.54,
+    "known_motif": "GATA1",
+    "filters_total": 64,
+    "filters_matching_r>=0.75": 48,
+    "best_filter_r": 1.0,
+    "median_filter_r": 0.934
+  },
+  "tier0_seed2": {
+    "model": "tier0_seed2",
+    "tier": 0,
+    "seed": 2,
+    "data": "data/tier0_sim1.npz",
+    "test_auroc": 0.9323,
+    "test_auprc": 0.9422,
+    "best_epoch": 28,
+    "train_seconds": 161.6,
+    "pwm_ceiling_test_auroc": 0.9593,
+    "motif_information_bits": 8.54,
+    "known_motif": "GATA1",
+    "filters_total": 64,
+    "filters_matching_r>=0.75": 45,
+    "best_filter_r": 1.0,
+    "median_filter_r": 0.953
+  },
+  "tier1_seed1": {
+    "model": "tier1_seed1",
+    "tier": 1,
+    "seed": 1,
+    "data": "tier1_CTCF_K562.npz",
+    "test_auroc": 0.988,
+    "test_auprc": 0.9881,
+    "best_epoch": 20,
+    "train_seconds": 334.7,
+    "known_motif": "CTCF (JASPAR MA0139.2)",
+    "filters_total": 64,
+    "filters_matching_r>=0.75": 29,
+    "best_filter_r": 0.969,
+    "median_filter_r": 0.723
+  }
+}

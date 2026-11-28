@@ -13,3 +13,5 @@ models/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+
+# Results are committed (small CSV/JSON/PNG), but not model predictions over 1 MB

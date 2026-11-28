@@ -1,0 +1,39 @@
+{
+  "seed": 0,
+  "n": 10000,
+  "L": 101,
+  "background_ACGT": [
+    0.3,
+    0.2,
+    0.2,
+    0.3
+  ],
+  "information_content_bits": 8.54014175214812,
+  "pwm_scan_ceiling_auroc": {
+    "train": 0.949765375,
+    "val": 0.9519359999999999,
+    "test": 0.953656,
+    "all": 0.9503476399999999
+  },
+  "splits": {
+    "train": {
+      "n": 8000,
+      "positives": 4000
+    },
+    "val": {
+      "n": 1000,
+      "positives": 500
+    },
+    "test": {
+      "n": 1000,
+      "positives": 500
+    }
+  },
+  "instances_per_positive": {
+    "1": 1704,
+    "2": 1641,
+    "3": 1655
+  },
+  "gc_positives": 0.387819801980198,
+  "gc_negatives": 0.39910891089108913
+}

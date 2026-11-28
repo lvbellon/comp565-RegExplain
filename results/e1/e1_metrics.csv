@@ -1,0 +1,4 @@
+model,tier,seed,data,test_auroc,test_auprc,best_epoch,train_seconds,pwm_ceiling_test_auroc,motif_information_bits
+tier0_seed1,0,1,data/tier0.npz,0.9397,0.9514,28,161.4,0.9537,8.54
+tier0_seed2,0,2,data/tier0_sim1.npz,0.9323,0.9422,28,161.6,0.9593,8.54
+tier1_seed1,1,1,tier1_CTCF_K562.npz,0.988,0.9881,20,334.7,,
