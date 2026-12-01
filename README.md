@@ -84,6 +84,79 @@ bash run_e1.sh                              # ~10 min on a laptop CPU
 | Tier 1 model | `python src/train.py --tier 1 --seed 1 --out models/tier1_seed1.pt` | same, `tier1_seed1` |
 | E1 tables and figures | `python src/e1_report.py` | `results/e1/e1_metrics.csv`, `calibration.png`, `filters_*.png`, `filter_match_*.csv`, `e1_summary.json` |
 
+### Reproduce E2 (attributions)
+
+Needs `data/tier0.npz` and `models/tier0_seed1.pt` from the E1 step above.
+
+```bash
+python src/attributions.py      # ISM + DeepLIFT on 200 sequences (~30 s)
+python src/e2_report.py         # Section 7.1 metrics, controls and figures (~2 min)
+```
+
+`attributions.py` samples 200 Tier 0 test sequences **that contain at least one
+embedded GATA1 instance** (seed 565) and writes `results/e2/attr_ism.npy` and
+`attr_deeplift.npy`, both `(200, 4, 101)` — handoffs H6 and H7. `e2_report.py`
+writes `e2_summary.csv`, `e2_per_sequence.csv`, `deletion_curves.csv`,
+`motif_copies.csv` and five figures.
+
+**Modelling choices to state in the report:**
+
+- **Both methods are computed on P(bound), not the logit.** ISM is defined as a
+  change in predicted probability, so DeepLIFT is attributed through the sigmoid
+  to put the two on one scale.
+- **ISM position score:** mean over the three alternative bases of
+  P(original) − P(mutant). **DeepLIFT position score:** sum of all four channel
+  contributions, since a non-zero reference gives the unobserved channels a
+  difference-from-reference too.
+- **DeepLIFT reference:** average of 10 dinucleotide-preserving shuffles of the
+  input, never an all-zero one-hot. The uniform 0.25 reference is run as well.
+- **Only sequences containing a motif are sampled.** The motif AUPRC has no
+  ground truth when the mask is empty, and the deletion curve needs a prediction
+  with somewhere to fall.
+- **Deletion ties are broken at random, not by index.** Background positions
+  often score exactly 0; `argsort` would delete them left to right and turn the
+  control into a positional effect.
+- **DeepLIFT Rescale satisfies completeness to within about 7%** on this
+  architecture (`sum(attr)` vs `P(x) − P(reference)`). The residual is the two
+  max operations, `MaxPool1d` and the global max pool, which Rescale handles by
+  gradient.
+
+**Two results that contradict the handout, and one that confirms it.**
+
+| | ISM | DeepLIFT (shuffled) | DeepLIFT (uniform) | Random |
+|---|---|---|---|---|
+| Motif AUPRC, median | 0.762 | 0.755 | 0.761 | 0.178 |
+| Deletion AUC, median (lower better) | 0.311 | 0.281 | — | 0.433 |
+| Seconds per sequence | 0.050 | 0.020 | — | — |
+
+PDF Section 7.4 reports DeepLIFT beating ISM on motif AUPRC (0.68 vs 0.47) and
+ISM winning the deletion curve. We measure **a tie on AUPRC** (paired Wilcoxon
+p = 0.10) and **DeepLIFT slightly ahead on the deletion curve**. Reference
+sensitivity does reproduce: shuffled vs uniform agree at Spearman 0.947 and the
+median change in motif AUPRC is exactly 0.0000, so the reference choice does not
+matter here. ISM vs DeepLIFT agreement is Spearman 0.741 (IQR 0.664–0.792).
+
+The handout attributes its gap to ISM saturating when several motif copies are
+present. That is not what the data shows, and `python src/e2_report.py`
+reproduces the table below (`results/e2/motif_copies.csv`):
+
+| embedded copies | n | ISM, all copies | DeepLIFT, all copies | ISM, top copy only | DeepLIFT, top copy only |
+|---|---|---|---|---|---|
+| 1 | 73 | 1.000 | 1.000 | 1.000 | 1.000 |
+| 2 | 65 | 0.646 | 0.612 | 1.000 | 1.000 |
+| 3 | 62 | 0.704 | 0.726 | 1.000 | 1.000 |
+
+Both methods are perfect on single-instance sequences and both fall by the same
+amount on multi-instance ones, so the loss is not ISM-specific. Scoring each
+sequence against only the instance carrying the most attribution restores both
+methods to exactly 1.000. The network ends in a **global max pool**, so its
+output is driven by the single best motif match; the attributions mark that copy
+correctly while the ground-truth mask marks every copy. The multi-copy AUPRC
+loss is the metric over-specifying, not the attribution failing — and it is
+visible directly in `attribution_logo.png`, where the first of three embedded
+instances receives no attribution from either method. This belongs in the
+discussion section as a limitation of motif AUPRC as an attribution metric.
+
 ### Seeds
 
 | What | Seed |
@@ -93,6 +166,10 @@ bash run_e1.sh                              # ~10 min on a laptop CPU
 | Tier 0 model 1 (`models/tier0_seed1.pt`, trained on `tier0.npz`) | 1 |
 | Tier 0 model 2 (`models/tier0_seed2.pt`, trained on `tier0_sim1.npz`) | 2 |
 | Tier 1 model (`models/tier1_seed1.pt`) | 1 |
+| E2 sequence sample, and the DeepLIFT shuffled reference | 565 |
+| E2 random-attribution control, and the deletion-curve background | 566 |
+| E2 deletion tie-break | 567 |
+| E2 example sequence for `attribution_logo.png` | 569 |
 
 PDF Section 2 requires the second Tier 0 model to be trained on an
 *independently simulated* dataset, so model 2 uses both a different simulation
