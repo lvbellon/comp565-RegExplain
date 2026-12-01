@@ -1,0 +1,21 @@
+{
+  "data": "data/tier0.npz",
+  "model": "models/tier0_seed1.pt",
+  "n": 200,
+  "selection": "random test sequences with at least one embedded GATA1 instance",
+  "seeds": {
+    "sample": 565,
+    "reference": 565,
+    "shuffle_selftest": 7
+  },
+  "reference_shuffles": 10,
+  "output_attributed": "P(bound)",
+  "ism_position_score": "mean over the 3 alternative bases of P(orig) - P(mut)",
+  "deeplift_position_score": "sum of all four channel contributions",
+  "deeplift_rule": "Captum DeepLift, Rescale",
+  "seconds_per_sequence": {
+    "ism": 0.05041872849978972,
+    "deeplift": 0.020159399000112897
+  },
+  "mean_p_bound": 0.7847889065742493
+}
