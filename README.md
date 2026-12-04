@@ -64,6 +64,69 @@ A reasonable CNN reaches test AUROC around 0.99 on this dataset. CTCF has an
 unusually long and information-rich motif, so a high number here is expected
 and is not evidence that something is wrong. Your Tier 0 numbers will be lower.
 
+## Our pipeline (team repo)
+
+### Reproduce E1 and the shared models
+
+```bash
+source ~/venvs/regexplain/bin/activate      # see AGENT_SETUP.md
+bash run_e1.sh                              # ~10 min on a laptop CPU
+```
+
+`run_e1.sh` runs, in order:
+
+| Step | Command | Output |
+|---|---|---|
+| Tier 0 data (main) | `python src/simulate_tier0.py --seed 0 --out data/tier0.npz` | `data/tier0.npz`, `data/gata1_tier0.meme`, `results/e1/tier0_checks_seed0.json` |
+| Tier 0 data (independent, for model 2) | `python src/simulate_tier0.py --seed 1 --out data/tier0_sim1.npz` | `data/tier0_sim1.npz`, `results/e1/tier0_checks_seed1.json` |
+| Tier 0 model, seed 1 | `python src/train.py --tier 0 --data data/tier0.npz --seed 1 --out models/tier0_seed1.pt` | weights + `results/e1/tier0_seed1_{metrics.json,preds.npz}` |
+| Tier 0 model, seed 2 | `python src/train.py --tier 0 --data data/tier0_sim1.npz --seed 2 --out models/tier0_seed2.pt` | same, `tier0_seed2` |
+| Tier 1 model | `python src/train.py --tier 1 --seed 1 --out models/tier1_seed1.pt` | same, `tier1_seed1` |
+| E1 tables and figures | `python src/e1_report.py` | `results/e1/e1_metrics.csv`, `calibration.png`, `filters_*.png`, `filter_match_*.csv`, `e1_summary.json` |
+
+### Seeds
+
+| What | Seed |
+|---|---|
+| Tier 0 simulation, main dataset (`data/tier0.npz`) | 0 |
+| Tier 0 simulation, independent dataset for the second model (`data/tier0_sim1.npz`) | 1 |
+| Tier 0 model 1 (`models/tier0_seed1.pt`, trained on `tier0.npz`) | 1 |
+| Tier 0 model 2 (`models/tier0_seed2.pt`, trained on `tier0_sim1.npz`) | 2 |
+| Tier 1 model (`models/tier1_seed1.pt`) | 1 |
+
+PDF Section 2 requires the second Tier 0 model to be trained on an
+*independently simulated* dataset, so model 2 uses both a different simulation
+seed and a different training seed. **All Tier 0 experiments (E2, E3, E4) use
+`data/tier0.npz` and `models/tier0_seed1.pt`;** model 2 is only for transferability.
+
+### Shared interfaces
+
+```python
+import sys; sys.path.insert(0, "src")
+from model import load_model, predict_proba          # H1
+from data import load_tier0, load_splits, onehot
+
+model = load_model("models/tier0_seed1.pt")           # eval mode, CPU; model(x) returns logits (N,)
+(train, val, test), d = load_tier0("data/tier0.npz")  # H2: d["seqs"], d["y"], d["split"], d["mask"], d["starts"]
+p = predict_proba(model, onehot(test[0]))             # P(bound), shape (N,)
+```
+
+`data/tier0.npz` holds `seqs` int8 (N, 101), `y`, `split` ("train"/"val"/"test",
+stratified 80/10/10), `mask` int8 (N, 101) with 1 at embedded GATA1 positions,
+and `starts` (N, 3) with each instance's start position (-1 if unused).
+`data/gata1_tier0.meme` is the GATA1 matrix for FIMO, with the simulation's
+background (0.3/0.2/0.2/0.3). Motifs are embedded on the forward strand only.
+
+### Model and training
+
+The architecture is the one in PDF Section 2 (Conv 4→64 k15, ReLU, MaxPool 2,
+Conv 64→64 k7, ReLU, global max pool, Linear 64→32, ReLU, Linear 32→1).
+Training uses Adam (lr 1e-3, weight decay 1e-2), batch 128, at most 60
+epochs, and early stopping on validation AUROC (patience 5, best epoch
+restored). It runs on CPU and is deterministic. Weight decay was chosen
+from {1e-4, 1e-3, 1e-2, 3e-2, 1e-1} (plus dropout 0.3) by validation AUROC
+on Tier 0 seed 1 only. The test split was not used for that choice.
+
 ## Before you ask a question
 
 Section 6 of the PDF documents three failure modes in DiCE that look like your
