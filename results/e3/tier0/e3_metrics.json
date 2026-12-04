@@ -1,0 +1,86 @@
+{
+  "gradient": {
+    "n_inputs": 50,
+    "k": 4,
+    "n_returned": 192,
+    "pct_valid": 86.5,
+    "pct_in_class": 100.0,
+    "pct_unique": 90.1,
+    "sparsity_median_edits": 6.0,
+    "sparsity_iqr": [
+      3.0,
+      9.0
+    ],
+    "window_fraction_rewritten": 0.146,
+    "proximity_1_minus_dh_over_L": 0.941,
+    "gc_change_median": -0.0099,
+    "gc_change_iqr": [
+      -0.0198,
+      0.0
+    ],
+    "diversity_mean_pairwise_hamming": 9.7,
+    "motif_creation_rate_pct": 67.6,
+    "motif_creation_rate_eligible_pct": 71.8,
+    "originals_with_existing_hit_pct": 5.8,
+    "log10_pvalue_drop_median": 0.21,
+    "log10_pvalue_drop_median_when_created": 0.21,
+    "transferability_pct": 99.4,
+    "seconds_per_query": 22.185
+  },
+  "genetic": {
+    "n_inputs": 50,
+    "k": 4,
+    "n_returned": 200,
+    "pct_valid": 100.0,
+    "pct_in_class": 100.0,
+    "pct_unique": 100.0,
+    "sparsity_median_edits": 25.0,
+    "sparsity_iqr": [
+      24.0,
+      26.0
+    ],
+    "window_fraction_rewritten": 0.61,
+    "proximity_1_minus_dh_over_L": 0.752,
+    "gc_change_median": 0.0,
+    "gc_change_iqr": [
+      -0.0297,
+      0.0198
+    ],
+    "diversity_mean_pairwise_hamming": 27.72,
+    "motif_creation_rate_pct": 30.0,
+    "motif_creation_rate_eligible_pct": 31.9,
+    "originals_with_existing_hit_pct": 6.0,
+    "log10_pvalue_drop_median": 0.0,
+    "log10_pvalue_drop_median_when_created": 0.21,
+    "transferability_pct": 95.0,
+    "seconds_per_query": 3.967
+  },
+  "greedy": {
+    "n_inputs": 50,
+    "k": 4,
+    "n_returned": 200,
+    "pct_valid": 85.0,
+    "pct_in_class": 100.0,
+    "pct_unique": 85.0,
+    "sparsity_median_edits": 2.0,
+    "sparsity_iqr": [
+      1.0,
+      2.0
+    ],
+    "window_fraction_rewritten": 0.049,
+    "proximity_1_minus_dh_over_L": 0.98,
+    "gc_change_median": 0.0,
+    "gc_change_iqr": [
+      -0.0099,
+      0.0099
+    ],
+    "diversity_mean_pairwise_hamming": 2.74,
+    "motif_creation_rate_pct": 6.5,
+    "motif_creation_rate_eligible_pct": 6.9,
+    "originals_with_existing_hit_pct": 5.9,
+    "log10_pvalue_drop_median": 0.0,
+    "log10_pvalue_drop_median_when_created": 0.21,
+    "transferability_pct": 91.2,
+    "seconds_per_query": 0.246
+  }
+}

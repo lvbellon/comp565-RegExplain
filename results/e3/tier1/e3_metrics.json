@@ -1,0 +1,86 @@
+{
+  "gradient": {
+    "n_inputs": 50,
+    "k": 4,
+    "n_returned": 193,
+    "pct_valid": 96.0,
+    "pct_in_class": 100.0,
+    "pct_unique": 99.5,
+    "sparsity_median_edits": 8.0,
+    "sparsity_iqr": [
+      5.0,
+      11.0
+    ],
+    "window_fraction_rewritten": 0.195,
+    "proximity_1_minus_dh_over_L": 0.921,
+    "gc_change_median": 0.0,
+    "gc_change_iqr": [
+      -0.0198,
+      0.0198
+    ],
+    "diversity_mean_pairwise_hamming": 10.22,
+    "motif_creation_rate_pct": 62.5,
+    "motif_creation_rate_eligible_pct": 69.8,
+    "originals_with_existing_hit_pct": 10.4,
+    "log10_pvalue_drop_median": 1.07,
+    "log10_pvalue_drop_median_when_created": 1.9,
+    "transferability_pct": 98.4,
+    "seconds_per_query": 42.935
+  },
+  "genetic": {
+    "n_inputs": 50,
+    "k": 4,
+    "n_returned": 200,
+    "pct_valid": 100.0,
+    "pct_in_class": 100.0,
+    "pct_unique": 100.0,
+    "sparsity_median_edits": 26.0,
+    "sparsity_iqr": [
+      25.0,
+      26.25
+    ],
+    "window_fraction_rewritten": 0.634,
+    "proximity_1_minus_dh_over_L": 0.743,
+    "gc_change_median": 0.0099,
+    "gc_change_iqr": [
+      -0.0198,
+      0.0495
+    ],
+    "diversity_mean_pairwise_hamming": 27.94,
+    "motif_creation_rate_pct": 69.0,
+    "motif_creation_rate_eligible_pct": 76.7,
+    "originals_with_existing_hit_pct": 10.0,
+    "log10_pvalue_drop_median": 1.02,
+    "log10_pvalue_drop_median_when_created": 1.72,
+    "transferability_pct": 95.5,
+    "seconds_per_query": 86.513
+  },
+  "greedy": {
+    "n_inputs": 50,
+    "k": 4,
+    "n_returned": 200,
+    "pct_valid": 82.5,
+    "pct_in_class": 100.0,
+    "pct_unique": 82.5,
+    "sparsity_median_edits": 2.0,
+    "sparsity_iqr": [
+      1.0,
+      3.0
+    ],
+    "window_fraction_rewritten": 0.049,
+    "proximity_1_minus_dh_over_L": 0.98,
+    "gc_change_median": 0.0099,
+    "gc_change_iqr": [
+      0.0,
+      0.0099
+    ],
+    "diversity_mean_pairwise_hamming": 3.05,
+    "motif_creation_rate_pct": 34.5,
+    "motif_creation_rate_eligible_pct": 38.8,
+    "originals_with_existing_hit_pct": 10.9,
+    "log10_pvalue_drop_median": 0.0,
+    "log10_pvalue_drop_median_when_created": 0.48,
+    "transferability_pct": 87.9,
+    "seconds_per_query": 0.318
+  }
+}

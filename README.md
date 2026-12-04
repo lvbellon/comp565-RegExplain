@@ -84,6 +84,59 @@ bash run_e1.sh                              # ~10 min on a laptop CPU
 | Tier 1 model | `python src/train.py --tier 1 --seed 1 --out models/tier1_seed1.pt` | same, `tier1_seed1` |
 | E1 tables and figures | `python src/e1_report.py` | `results/e1/e1_metrics.csv`, `calibration.png`, `filters_*.png`, `filter_match_*.csv`, `e1_summary.json` |
 
+### Reproduce E3 (counterfactuals)
+
+```bash
+python src/e3_run.py     --tier 0 --n 50      # generate, all three methods (~10 min)
+python src/e3_metrics.py --tier 0             # Section 7.2 table + alignment figures
+python src/e3_run.py     --tier 1 --n 50      # Tier 1 transfer check
+python src/e3_metrics.py --tier 1 --metrics motif_creation_rate_pct transferability_pct
+```
+
+Query inputs are test sequences the model scores negative (P(bound) < 0.5),
+sampled with `--seed 0`. All three methods see the **same inputs and the same
+editable window**, which is what makes the table comparable. Outputs land in
+`results/e3/tier{0,1}/`: `cfs_<method>.csv` (handoff H8), `per_cf_<method>.csv`,
+`e3_metrics.csv`, and `alignment_<method>.png`.
+
+**Modelling choices to state in the report:**
+
+- **Editable window: the central 41 bp (`p030`–`p070`).** A motif in a
+  summit-centred window sits near the middle, and 41 mutable positions keep the
+  gradient search tractable.
+- **Greedy produces its k counterfactuals by restarts.** Plain greedy is
+  deterministic and yields one counterfactual per input, so run *r* takes the
+  *r*-th best first substitution and then continues greedily. It is a restart
+  strategy, not a different algorithm.
+- **FIMO is thresholded on p < 1e-4** (memelite's default). memelite
+  deliberately does not compute q-values, and we do **not** apply
+  Benjamini-Hochberg.
+- **Tier 1's second model** (`models/tier1_seed2.pt`) differs only in training
+  seed, since Tier 1 data is fixed and cannot be independently resimulated.
+  Tier 0's second model is the stronger check: different data *and* seed.
+
+If DiCE ever returns nothing, add `--probe` to print the loss components
+**before** touching a hyperparameter (PDF Section 6).
+
+**A result that contradicts the handout.** PDF Section 3 says to expect a
+*lower* motif creation rate on Tier 1. We measure the opposite for two of the
+three methods (genetic 69.0% vs 30.0%, greedy 34.5% vs 6.5%). The explanation
+is measurable, and `python src/e3_tier_gap.py` reproduces it:
+
+| | Tier 0 (GATA1) | Tier 1 (CTCF) |
+|---|---|---|
+| mean GC of query sequences | 0.395 | 0.567 |
+| median best-hit p-value of the originals | 2.8e-03 | 1.8e-03 |
+| originals already at p < 1e-3 | 10/50 | 18/50 |
+
+Tier 1 negatives are dinucleotide shuffles **of the positives**. The shuffle
+destroys motif syntax but preserves the exact GC- and CpG-rich composition of
+real CTCF peaks, which is the composition the CTCF PWM is built from, so the
+originals start closer to threshold and a couple of edits push them over. The
+Tier 0 background (A/C/G/T = 0.3/0.2/0.2/0.3) has no relationship to GATA1.
+This is a limitation of dinucleotide-shuffled negatives as a *counterfactual*
+testbed, and belongs in the discussion section.
+
 ### Seeds
 
 | What | Seed |

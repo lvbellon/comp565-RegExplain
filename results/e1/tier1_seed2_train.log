@@ -1,0 +1,39 @@
+tier 1: train 29388, val 3174, test 7438
+epoch  1  loss 0.4678  val AUROC 0.9645  AUPRC 0.9672
+epoch  2  loss 0.2254  val AUROC 0.9733  AUPRC 0.9751
+epoch  3  loss 0.2003  val AUROC 0.9785  AUPRC 0.9799
+epoch  4  loss 0.1819  val AUROC 0.9819  AUPRC 0.9829
+epoch  5  loss 0.1692  val AUROC 0.9840  AUPRC 0.9849
+epoch  6  loss 0.1609  val AUROC 0.9844  AUPRC 0.9849
+epoch  7  loss 0.1561  val AUROC 0.9858  AUPRC 0.9862
+epoch  8  loss 0.1511  val AUROC 0.9857  AUPRC 0.9859
+epoch  9  loss 0.1536  val AUROC 0.9860  AUPRC 0.9862
+epoch 10  loss 0.1489  val AUROC 0.9862  AUPRC 0.9864
+epoch 11  loss 0.1474  val AUROC 0.9866  AUPRC 0.9865
+epoch 12  loss 0.1421  val AUROC 0.9870  AUPRC 0.9872
+epoch 13  loss 0.1451  val AUROC 0.9869  AUPRC 0.9872
+epoch 14  loss 0.1412  val AUROC 0.9874  AUPRC 0.9876
+epoch 15  loss 0.1428  val AUROC 0.9874  AUPRC 0.9877
+epoch 16  loss 0.1402  val AUROC 0.9878  AUPRC 0.9880
+epoch 17  loss 0.1385  val AUROC 0.9877  AUPRC 0.9875
+epoch 18  loss 0.1387  val AUROC 0.9876  AUPRC 0.9880
+epoch 19  loss 0.1365  val AUROC 0.9882  AUPRC 0.9883
+epoch 20  loss 0.1388  val AUROC 0.9881  AUPRC 0.9880
+epoch 21  loss 0.1350  val AUROC 0.9880  AUPRC 0.9876
+epoch 22  loss 0.1361  val AUROC 0.9882  AUPRC 0.9881
+epoch 23  loss 0.1349  val AUROC 0.9883  AUPRC 0.9884
+epoch 24  loss 0.1332  val AUROC 0.9886  AUPRC 0.9886
+epoch 25  loss 0.1335  val AUROC 0.9884  AUPRC 0.9884
+epoch 26  loss 0.1341  val AUROC 0.9880  AUPRC 0.9882
+epoch 27  loss 0.1321  val AUROC 0.9883  AUPRC 0.9885
+epoch 28  loss 0.1322  val AUROC 0.9887  AUPRC 0.9887
+epoch 29  loss 0.1340  val AUROC 0.9886  AUPRC 0.9884
+epoch 30  loss 0.1355  val AUROC 0.9885  AUPRC 0.9885
+epoch 31  loss 0.1311  val AUROC 0.9889  AUPRC 0.9888
+epoch 32  loss 0.1306  val AUROC 0.9880  AUPRC 0.9878
+epoch 33  loss 0.1312  val AUROC 0.9889  AUPRC 0.9887
+epoch 34  loss 0.1305  val AUROC 0.9888  AUPRC 0.9887
+epoch 35  loss 0.1293  val AUROC 0.9885  AUPRC 0.9887
+epoch 36  loss 0.1299  val AUROC 0.9888  AUPRC 0.9892
+best epoch 31: test AUROC 0.9885  AUPRC 0.9890  (526.3 s)
+wrote models/tier1_seed2.pt

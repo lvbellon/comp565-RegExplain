@@ -1,0 +1,30 @@
+{
+  "tier": 1,
+  "n_inputs": 50,
+  "total_CFs": 4,
+  "window": [
+    30,
+    71
+  ],
+  "mutable_positions": 41,
+  "input_seed": 0,
+  "model": "models/tier1_seed1.pt",
+  "model2": "models/tier1_seed2.pt",
+  "timings": {
+    "gradient": {
+      "seconds_total": 2146.76,
+      "seconds_per_query": 42.935,
+      "queries_with_no_cf": 0
+    },
+    "genetic": {
+      "seconds_total": 4325.64,
+      "seconds_per_query": 86.513,
+      "queries_with_no_cf": 0
+    },
+    "greedy": {
+      "seconds_total": 15.88,
+      "seconds_per_query": 0.318,
+      "queries_with_no_cf": 0
+    }
+  }
+}
