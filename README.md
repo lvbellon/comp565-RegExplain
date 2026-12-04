@@ -21,6 +21,12 @@ motif matrix to use and tells you how to check it.
 
 ## Setup
 
+**Python 3.11 or newer is required.** numpy, pandas, scikit-learn and scipy at
+the pinned versions all declare `Requires-Python >=3.11`, so on a machine whose
+`python3` is older the install below fails at dependency resolution rather than
+at run time. Check with `python3 --version` first, and if it is older, name a
+newer interpreter explicitly (`python3.12 -m venv .venv`).
+
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
@@ -32,6 +38,12 @@ releases, and Sections 4 and 6 of the PDF describe the pinned version. If you
 upgrade it, you are on your own.
 
 ## Loading the Tier 1 data
+
+`tier1_CTCF_K562.npz` is **not in this repository**: the project description,
+Section 10, says to reference it by name rather than commit it. Download it
+from the course page and drop it in the repository root; `.gitignore` keeps it
+out. The `.meme` and `.json` that travel with it are small and are committed,
+so only the `.npz` is missing.
 
 ```python
 from tier1_loader import load_tier1, onehot
