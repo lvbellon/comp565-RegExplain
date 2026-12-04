@@ -51,8 +51,8 @@ def motif_auprc(score, mask):
     return np.array([average_precision_score(m, np.abs(s)) for s, m in zip(score, mask)])
 
 
-def per_sequence_spearman(a, b):
-    return np.array([spearmanr(x, y).statistic for x, y in zip(a, b)])
+def per_sequence_spearman(a, b): #correlates the two score vectors within each sequence
+    return np.array([spearmanr(x, y).statistic for x, y in zip(a, b)]) #1 means identical rankings, and 0 means unrelated
 
 
 def auprc_top_copy(score, mask, starts, w=7):
@@ -70,13 +70,13 @@ def auprc_top_copy(score, mask, starts, w=7):
     for i, (sc, mk, st) in enumerate(zip(score, mask, starts)):
         st = st[st >= 0]
         best = st[int(np.argmax([np.abs(sc[s:s + w]).sum() for s in st]))]
-        one = np.zeros_like(mk)
+        one = np.zeros_like(mk) # create a binary mask for the best instance
         one[best:best + w] = 1
-        keep = np.ones(len(mk), dtype=bool)
+        keep = np.ones(len(mk), dtype=bool) # create a boolean mask to keep only the best instance
         for s in st:
-            if s != best:
+            if s != best: #The other copies are dropped from scoring entirely, so they count neither for nor against.
                 keep[s:s + w] = False          # the unused copies are not scored either way
-        out[i] = average_precision_score(one[keep], np.abs(sc)[keep])
+        out[i] = average_precision_score(one[keep], np.abs(sc)[keep]) #AUPRC over the remaining positions.
     return out
 
 
@@ -86,7 +86,7 @@ def ranked_positions(score, rng):
     Background positions often score exactly 0, and argsort would then delete them
     left to right, which quietly turns the control into a positional effect.
     """
-    jitter = rng.random(score.shape)
+    jitter = rng.random(score.shape) # add a small random value to break ties randomly
     order = np.lexsort((jitter, -np.abs(score)), axis=-1)
     return order
 
@@ -99,21 +99,21 @@ def deletion_curve(model, seqs, score, fractions=DELETION_FRACTIONS,
     replacement background is a dinucleotide shuffle of the sequence itself, so
     composition is held fixed and only the arrangement is destroyed.
     """
-    rng = np.random.default_rng(seed)
+    rng = np.random.default_rng(seed) # random number generator for shuffling the sequences and breaking ties
     n = len(seqs)
-    curves = np.zeros((n, len(fractions), repeats), dtype=np.float32)
+    curves = np.zeros((n, len(fractions), repeats), dtype=np.float32) # initialize the array to store the deletion curves
     for r in range(repeats):
         bg = np.stack([dinuc_shuffle(s, rng) for s in seqs])            # (n, L)
         order = (np.stack([rng.permutation(L) for _ in range(n)]) if random_order
-                 else ranked_positions(score, rng))
+                 else ranked_positions(score, rng)) # order the positions by descending |score|, ties broken at random
         for j, f in enumerate(fractions):
-            k = int(round(f * L))
-            mutated = seqs.copy()
+            k = int(round(f * L)) # number of positions to replace based on the fraction
+            mutated = seqs.copy() # create a copy of the original sequences to mutate
             if k:
-                sel = order[:, :k]
-                rows = np.repeat(np.arange(n), k)
-                mutated[rows, sel.ravel()] = bg[rows, sel.ravel()]
-            curves[:, j, r] = _probs(model, onehot(mutated))
+                sel = order[:, :k] # select the top k positions to replace
+                rows = np.repeat(np.arange(n), k) # repeat the row indices for each sequence
+                mutated[rows, sel.ravel()] = bg[rows, sel.ravel()] # replace the selected positions with the shuffled background
+            curves[:, j, r] = _probs(model, onehot(mutated)) # compute the mean P(bound) for the mutated sequences
     return curves.mean(axis=2)
 
 
@@ -122,23 +122,23 @@ def auc(curve, fractions=DELETION_FRACTIONS):
     return np.trapezoid(curve, fractions, axis=-1)
 
 
-def iqr(v):
+def iqr(v): # interquartile range, as a list of [25th percentile, 75th percentile]
     return [float(np.percentile(v, 25)), float(np.percentile(v, 75))]
 
 
-def stat(v):
+def stat(v): # statistical summary of a vector
     return {"median": float(np.median(v)), "iqr": iqr(v), "mean": float(np.mean(v))}
 
 
 # ---------------------------------------------------------------- figures
 
-def fig_distribution(path, series, xlabel, title, controls=()):
+def fig_distribution(path, series, xlabel, title, controls=()): 
     fig, ax = plt.subplots(figsize=(5.2, 2.6))
     names = list(series)
     for i, name in enumerate(names):
         v = series[name]
         ax.scatter(v, np.full(len(v), i) + (np.random.default_rng(0).random(len(v)) - 0.5) * 0.28,
-                   s=4, alpha=0.35, color=COLORS.get(name, "#555"), linewidths=0)
+                   s=4, alpha=0.35, color=COLORS.get(name, "#555"), linewidths=0) #one row per method. Each sequence is a faint dot with vertical jitter.
         ax.plot([np.median(v)] * 2, [i - 0.3, i + 0.3], color="#111", lw=1.6, zorder=3)
         ax.plot(iqr(v), [i, i], color="#111", lw=1.0, zorder=3)
     ax.set_yticks(range(len(names)))
@@ -151,7 +151,7 @@ def fig_distribution(path, series, xlabel, title, controls=()):
     plt.close(fig)
 
 
-def fig_deletion(path, curves, fractions=DELETION_FRACTIONS):
+def fig_deletion(path, curves, fractions=DELETION_FRACTIONS): # mean curve per method with a shaded 25th-75th percentile band. The legend shows each AUC.
     fig, ax = plt.subplots(figsize=(4.2, 3.0))
     for name, c in curves.items():
         m = c.mean(axis=0)
@@ -168,7 +168,7 @@ def fig_deletion(path, curves, fractions=DELETION_FRACTIONS):
     plt.close(fig)
 
 
-def fig_logo(path, seq, score_ism, score_dl, mask, idx, p_bound):
+def fig_logo(path, seq, score_ism, score_dl, mask, idx, p_bound): # the letter you see is the real base, scaled by importance. Negative scores hang below the axis.
     """A randomly chosen sequence as a logo scaled by attribution, true motif marked."""
     fig, axes = plt.subplots(2, 1, figsize=(9.0, 3.2), sharex=True)
     for ax, score, name in zip(axes, (score_ism, score_dl), ("ISM", "DeepLIFT")):
@@ -189,7 +189,7 @@ def fig_logo(path, seq, score_ism, score_dl, mask, idx, p_bound):
     plt.close(fig)
 
 
-def fig_copies(path, copies):
+def fig_copies(path, copies): #plots grouped bars of median AUPRC by number of embedded copies, comparing "all copies" with "top copy only".
     """Motif AUPRC against all embedded copies vs against the one the model used."""
     fig, ax = plt.subplots(figsize=(4.6, 2.8))
     ks = sorted(copies.n_instances.unique())
@@ -223,7 +223,7 @@ def motif_spans(mask):
 # ---------------------------------------------------------------- main
 
 def main():
-    settings = json.load(open(f"{OUT}/attr_settings.json"))
+    settings = json.load(open(f"{OUT}/attr_settings.json")) #load the settings used for the attribution calculations
     seqs = np.load(f"{OUT}/seqs.npy")
     mask = np.load(f"{OUT}/mask.npy")
     pos = {"ISM": np.load(f"{OUT}/pos_ism.npy"),
@@ -236,13 +236,14 @@ def main():
     pos["Random"] = rng_ctrl.standard_normal((n, L)).astype(np.float32)
 
     # 1. Ground-truth recovery.
-    ap = {k: motif_auprc(v, mask) for k, v in pos.items()}
+    ap = {k: motif_auprc(v, mask) for k, v in pos.items()} # compute the motif AUPRC for each method, comparing the absolute value of the attribution scores to the ground-truth motif mask
 
     # 1b. Where the multi-copy AUPRC loss actually comes from.
     _, d0 = load_tier0(settings["data"])
-    starts = d0["starts"][d0["split"] == "test"][idx["test_index"].to_numpy()]
+    starts = d0["starts"][d0["split"] == "test"][idx["test_index"].to_numpy()] # get the starting positions of the embedded motifs for the sampled test sequences
     n_copies = (starts >= 0).sum(1)
-    ap_top = {k: auprc_top_copy(pos[k], mask, starts) for k in ("ISM", "DeepLIFT")}
+    # compute the AUPRC for the top copy of each motif, for each method
+    ap_top = {k: auprc_top_copy(pos[k], mask, starts) for k in ("ISM", "DeepLIFT")} # compute the AUPRC for the top copy of each motif, for each method
     copies = pd.DataFrame({"n_instances": n_copies, "p_bound": idx["p_bound"],
                            **{f"auprc_all_copies_{k}": ap[k] for k in ap_top},
                            **{f"auprc_top_copy_{k}": v for k, v in ap_top.items()}})
@@ -250,9 +251,9 @@ def main():
           .to_csv(f"{OUT}/motif_copies.csv", index=False)
 
     # 2. Agreement between the two methods, and 4. reference sensitivity.
-    agree = per_sequence_spearman(pos["ISM"], pos["DeepLIFT"])
-    agree_unif = per_sequence_spearman(pos["ISM"], pos["DeepLIFT (uniform)"])
-    ref_sens = per_sequence_spearman(pos["DeepLIFT"], pos["DeepLIFT (uniform)"])
+    agree = per_sequence_spearman(pos["ISM"], pos["DeepLIFT"]) # compute the Spearman correlation between the ISM and DeepLIFT attribution scores for each sequence
+    agree_unif = per_sequence_spearman(pos["ISM"], pos["DeepLIFT (uniform)"]) #now compute for the uniform reference DeepLIFT
+    ref_sens = per_sequence_spearman(pos["DeepLIFT"], pos["DeepLIFT (uniform)"]) #and now for the shuffled reference DeepLIFT vs the uniform reference DeepLIFT
     ap_shift = ap["DeepLIFT (uniform)"] - ap["DeepLIFT"]
 
     # 3. Deletion curves (ISM, DeepLIFT, and a random-position control).
@@ -266,7 +267,7 @@ def main():
 
     # ---- tables
     rows = []
-    for name in ("ISM", "DeepLIFT", "DeepLIFT (uniform)", "Random"):
+    for name in ("ISM", "DeepLIFT", "DeepLIFT (uniform)", "Random"): #this table is the main summary of the results, with median and IQR for each metric, and timing information for ISM and DeepLIFT.
         row = {"method": name, "n": n}
         a = ap[name]
         row["motif_auprc_median"] = np.median(a)
@@ -283,7 +284,7 @@ def main():
     summary.to_csv(f"{OUT}/e2_summary.csv", index=False, float_format="%.4f")
 
     per_seq = pd.DataFrame({"test_index": idx["test_index"], "p_bound": idx["p_bound"],
-                            "n_motif_positions": mask.sum(1)})
+                            "n_motif_positions": mask.sum(1)}) # create a DataFrame to store the per-sequence metrics, including the test index, P(bound), and number of motif positions
     for k, v in ap.items():
         per_seq[f"motif_auprc_{k}"] = v
     for k, v in del_auc.items():
