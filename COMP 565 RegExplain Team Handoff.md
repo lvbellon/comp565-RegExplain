@@ -70,7 +70,7 @@ Pinned versions from the reference run: torch 2.14.1, captum 0.9.0, **dice-ml 0.
 | `src/overlap.py` | E4 precision@k, necessity, sufficiency | Person 2 |
 | `src/ledidi_ext.py` | Ledidi extension | Person 1 |
 | `data/` | Generated Tier 0 data (git-ignored) | Person 1 |
-| `models/` | Saved weights (git-ignored) | Person 1 |
+| `models/` | Saved weights. **Committed** since Dec 4: the checkpoints are about 140 KB each, so `.gitignore` keeps `models/*` out but allows `*.pt`, and everyone runs against the same weights instead of passing a file around | Person 1 |
 | `results/` | CSV tables and figures, one subfolder per experiment (`e1/`, `e2/`, `e3/`, `e4/`, `ext/`) | Each owner |
 | `README.md` | Exact commands to reproduce every table and figure | Person 1, everyone adds their commands |
 
@@ -90,16 +90,30 @@ The one handoff that blocks everyone is **Person 1's trained models by Nov 26**;
 | --- | --- | --- | --- | --- |
 | H1 | CNN class + loading function | P1 → P2, P3 | `src/model.py` with `load_model(path)` returning a model in eval mode that takes (N, 4, 101) and returns logits | Nov 26 |
 | H2 | Tier 0 dataset + ground-truth mask | P1 → P2, P3 | `data/tier0.npz`: `seqs` int8 (N, 101), `y`, `split`, `mask` (N, 101) with 1 at embedded motif positions | Nov 26 |
-| H3 | Tier 0 models, seed 1 and seed 2 | P1 → P2, P3 | `models/tier0_seed1.pt`, `models/tier0_seed2.pt` | Nov 26 |
+| H3 | Tier 0 models, seed 1 and seed 2 | P1 → P2, P3 | `models/tier0_seed1.pt`, `models/tier0_seed2.pt`, on branch `data-models` since Dec 4 | Nov 26 |
 | H4 | GATA1 motif in MEME format (for FIMO on Tier 0) | P1 → P3 | `data/gata1_tier0.meme`, built from the 7-position matrix in PDF Section 3 | Nov 26 |
-| H5 | Tier 1 model | P1 → P3 | `models/tier1_seed1.pt` | Nov 28 |
+| H5 | Tier 1 model | P1 → P3 | `models/tier1_seed1.pt`, same branch (`tier1_seed2.pt` is there too, since `results/e1/tier1_seed2_*` was computed from it) | Nov 28 |
 | H6 | The 200 E2 test sequences | P2 → P3 | `results/e2/e2_indices.csv` (fixed, randomly sampled, seed recorded) | Nov 28 |
 | H7 | Attribution maps (ISM and DeepLIFT) | P2 → P3, P1 | `results/e2/attr_ism.npy`, `results/e2/attr_deeplift.npy`, shape (N, 4, 101) or (N, 101) | Nov 30 |
 | H8 | Counterfactuals for the E3 inputs, all 3 methods | P3 → P2, P1 | `results/e3/cfs_<method>.csv`: input id, cf id, sequence string, P(bound) on seed 1, P(bound) on seed 2 | Dec 1 |
 | H9 | Counterfactual generation function with a position mask | P3 → P2 | `generate_cfs(seqs, method, features_to_vary)` so E4 can restrict or freeze positions | Dec 1 |
 | H10 | Draft report section + figures | Everyone → everyone | Shared report document, one section per owner | Dec 4 |
+| H11 | Attribution maps **on the E3 query sequences** | P2 → P2 (needed by E4) | `results/e4/attr_ism_queries.npy`, `results/e4/attr_deeplift_queries.npy`, one row per line of `results/e3/tier0/queries.csv`, in that order | before E4 overlap |
 
 Rule: if an interface changes, the producer posts in the group chat before merging.
+
+**H7 does not cover E4, and this is the trap to know about before starting it.** H6/H7 are the 200 sequences E2 sampled: random test sequences *with at least one embedded GATA1 instance*, mean P(bound) 0.78. E3 queries are the 50 test sequences the model scores *negative* (`results/e3/tier0/queries.csv`, `input_seed` 0). Those two sets were drawn for different purposes and barely intersect — **4 sequences out of 50**:
+
+```
+tail -n +2 results/e2/e2_indices.csv      | cut -d, -f1 | sort > /tmp/e2.txt
+tail -n +2 results/e3/tier0/queries.csv  | cut -d, -f2 | sort > /tmp/e3.txt
+comm -12 /tmp/e2.txt /tmp/e3.txt | wc -l     # 4  (tail -n +2 drops the
+                                             # headers; without it the shared
+                                             # "test_index" line counts as a
+                                             # match and you get 5)
+```
+
+So E4's precision@k cannot be built from the committed `results/e2/attr_*.npy`. Doing it anyway produces a number over 4 sequences that looks like a weak or noisy result rather than a sampling mismatch, and the random control will look just as bad. Re-run ISM and DeepLIFT on the 50 E3 queries first (H11), using `models/tier0_seed1.pt` — the same checkpoint `results/e2/attr_settings.json` and `results/e3/tier0/run_config.json` both name, which is what keeps E2, E3 and E4 comparable.
 
 ## Task checklists
 
@@ -130,6 +144,7 @@ Tick items as you finish them; each list ends with the report pieces that person
 - [ ] Per-sequence Spearman between ISM and DeepLIFT, reported as a distribution (median and IQR (interquartile range))
 - [ ] Deletion curve: replace the top k% positions with shuffled background, plot predicted probability vs k, with a random-position control; report the area under the curve
 - [ ] One figure: a bound sequence as a logo scaled by attribution, the true motif location marked underneath (randomly chosen example, not cherry-picked)
+- [ ] Before any E4 number: re-run ISM and DeepLIFT on the 50 sequences in `results/e3/tier0/queries.csv` (H11). The E2 maps cover only 4 of them — see the note under the handoff table
 - [ ] E4 overlap: precision@k of edited positions vs top-k ISM and top-k DeepLIFT, always next to a random control
 - [ ] E4 necessity: only the top 5 / top 10 positions may change; fraction of inputs that still get a valid counterfactual
 - [ ] E4 sufficiency: freeze the top 5 / top 10 positions; how many counterfactuals the freeze destroys
