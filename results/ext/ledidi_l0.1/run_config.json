@@ -15,10 +15,10 @@
   ],
   "seed": 700,
   "device": "cpu",
-  "model": "models_team/tier0_seed1.pt",
-  "model2": "models_team/tier0_seed2.pt",
-  "model_gap_vs_e3_p_seed1": 5.960311889596781e-07,
-  "seconds_per_query": 5.893652276992798,
+  "model": "models/tier0_seed1.pt",
+  "model2": "models/tier0_seed2.pt",
+  "model_gap_vs_e3_p_seed1": 4.818363189690311e-07,
+  "seconds_per_query": 10.629544959068298,
   "seeds": {
     "ledidi": 700,
     "figure": 701

@@ -3,9 +3,9 @@
     "n_inputs": 50,
     "k": 4,
     "n_returned": 195,
-    "pct_valid": 30.5,
+    "pct_valid": 31.0,
     "pct_in_class": 100.0,
-    "pct_unique": 31.3,
+    "pct_unique": 31.8,
     "sparsity_median_edits": 2.0,
     "sparsity_iqr": [
       1.0,
@@ -18,13 +18,13 @@
       0.0,
       0.0
     ],
-    "diversity_mean_pairwise_hamming": 3.33,
-    "motif_creation_rate_pct": 13.1,
-    "motif_creation_rate_eligible_pct": 13.8,
-    "originals_with_existing_hit_pct": 4.9,
+    "diversity_mean_pairwise_hamming": 3.36,
+    "motif_creation_rate_pct": 12.9,
+    "motif_creation_rate_eligible_pct": 13.6,
+    "originals_with_existing_hit_pct": 4.8,
     "log10_pvalue_drop_median": 0.0,
     "log10_pvalue_drop_median_when_created": 0.21,
-    "transferability_pct": 96.7,
-    "seconds_per_query": 5.894
+    "transferability_pct": 96.8,
+    "seconds_per_query": 10.63
   }
 }
