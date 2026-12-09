@@ -91,12 +91,53 @@ project description forbids committing the Tier 1 `.npz`.
   interpreter the install fails during resolution with no obvious cause.
 - The clone URL in the team handoff pointed at a different repository.
 
+## Addendum, December 9: Ledidi does not reproduce across machines
+
+Everything above concerns E1 and E3, which regenerate bit-for-bit. The Ledidi
+extension does not, and the difference is worth recording because a grader
+re-running it will see numbers that do not match the report.
+
+Re-running `src/ledidi_ext.py` at both edit penalties on macOS (Darwin 27.2,
+Apple silicon, CPython 3.12.16, a fresh virtualenv from `requirements.txt` plus
+`pip install ledidi`, which brought ledidi 2.2.0, tangermeme 1.6.0 and figwig
+0.3.2 without moving any pinned version) gave:
+
+| Metric | Original run | This run |
+| --- | --- | --- |
+| Valid, `l = 0.1` | 30.5% | 31.0% |
+| Valid, `l = 0.03` | 41.5% | 41.5% |
+| Motif creation, `l = 0.1` | 13.1% | 12.9% |
+| Motif creation, `l = 0.03` | 32.5% | 34.9% |
+| Transferability, `l = 0.1` | 96.7% | 96.8% |
+| Transferability, `l = 0.03` | 98.8% | 100.0% |
+| Median edits, both | 2 | 2 |
+
+The weights are not the variable: the run aborts unless the model reproduces
+E3's recorded `p_seed1` within 1e-3, and the observed gap was 4.82e-07 against
+5.96e-07 originally. The cause is that Ledidi optimizes a hard one-hot sample
+drawn with Gumbel-softmax, and torch does not produce identical draws from a
+fixed seed (700 here) across platform builds. Conclusions are unaffected:
+median sparsity is identical at 2 edits, and the extension's claim — that at
+matched sparsity Ledidi creates motifs roughly five times more often than the
+greedy baseline — holds on both runs.
+
+`seconds_per_query` roughly doubled, which is hardware rather than behaviour,
+the same caveat that applies to `train_seconds` above. One oddity: the
+`alignment_ledidi.png` figures came out byte-identical in both directories,
+because the counterfactuals for the sequence they happen to draw did not change.
+
+Anyone reproducing this should expect agreement to within about two percentage
+points on rates, not exact equality.
+
 ## Still to verify
 
-- **E2** (`src/attributions.py`, `src/e2_report.py`), once `xai` merges. It
-  produces the `results/e2/attr_*.npy` maps that E4 consumes, so it is the
-  remaining untested link in the chain.
-- **E4** and the Ledidi extension, once they exist.
+- **E2** (`src/attributions.py`, `src/e2_report.py`). It reached `main` on
+  December 9 in pull request #3, but no pass has regenerated its outputs. It
+  produces the `results/e2/attr_*.npy` maps that E4 consumes, so it remains the
+  untested link in the chain.
+- **Ledidi** beyond the rate comparison above: the per-counterfactual CSVs and
+  the comparison table were not checked file by file.
+- **E4**, once it exists.
 - `src/e3_run.py` end to end. This pass reran `e3_metrics.py` over the
   committed counterfactuals but did not regenerate them, since the gradient
   method costs about 22 s per query over 50 queries per tier.
