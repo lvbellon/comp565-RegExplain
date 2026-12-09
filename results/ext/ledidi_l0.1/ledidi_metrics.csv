@@ -1,0 +1,2 @@
+,n_inputs,k,n_returned,pct_valid,pct_in_class,pct_unique,sparsity_median_edits,sparsity_iqr,window_fraction_rewritten,proximity_1_minus_dh_over_L,gc_change_median,gc_change_iqr,diversity_mean_pairwise_hamming,motif_creation_rate_pct,motif_creation_rate_eligible_pct,originals_with_existing_hit_pct,log10_pvalue_drop_median,log10_pvalue_drop_median_when_created,transferability_pct,seconds_per_query
+ledidi,50,4,195,30.5,100.0,31.3,2.0,"[1.0, 2.0]",0.049,0.98,0.0,"[0.0, 0.0]",3.33,13.1,13.8,4.9,0.0,0.21,96.7,5.894
