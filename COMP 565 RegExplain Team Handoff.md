@@ -48,9 +48,9 @@ Everyone uses the same environment, seeds and file names from day 1, so outputs 
 **Environment (everyone, on Nov 25 to 26):**
 
 ```bash
-git clone https://github.com/yueliyl/RegExplain
-cd RegExplain
-python3 -m venv .venv && source .venv/bin/activate
+git clone https://github.com/lvbellon/comp565-RegExplain
+cd comp565-RegExplain
+python3 -m venv .venv && source .venv/bin/activate   # needs Python >= 3.11
 pip install -r requirements.txt
 pip install captum dice-ml memelite logomaker   # if not already pinned
 python3 tier1_loader.py tier1_CTCF_K562.npz      # prints split sizes: 29,388 / 3,174 / 7,438
