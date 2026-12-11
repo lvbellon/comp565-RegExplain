@@ -1,0 +1,26 @@
+{
+  "e3_dir": "results/e3/tier0",
+  "n_inputs": 50,
+  "k": 4,
+  "l": 0.03,
+  "target": 0.9,
+  "tau": 1.0,
+  "batch_size": 16,
+  "max_iter": 1000,
+  "early_stopping_iter": 100,
+  "lr": 1.0,
+  "window": [
+    30,
+    71
+  ],
+  "seed": 700,
+  "device": "cpu",
+  "model": "models/tier0_seed1.pt",
+  "model2": "models/tier0_seed2.pt",
+  "model_gap_vs_e3_p_seed1": 4.818363189690311e-07,
+  "seconds_per_query": 9.111571035385133,
+  "seeds": {
+    "ledidi": 700,
+    "figure": 701
+  }
+}

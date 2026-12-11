@@ -1,0 +1,30 @@
+{
+  "ledidi": {
+    "n_inputs": 50,
+    "k": 4,
+    "n_returned": 200,
+    "pct_valid": 41.5,
+    "pct_in_class": 100.0,
+    "pct_unique": 41.5,
+    "sparsity_median_edits": 2.0,
+    "sparsity_iqr": [
+      2.0,
+      3.0
+    ],
+    "window_fraction_rewritten": 0.049,
+    "proximity_1_minus_dh_over_L": 0.98,
+    "gc_change_median": 0.0,
+    "gc_change_iqr": [
+      -0.0099,
+      0.0
+    ],
+    "diversity_mean_pairwise_hamming": 4.09,
+    "motif_creation_rate_pct": 34.9,
+    "motif_creation_rate_eligible_pct": 36.7,
+    "originals_with_existing_hit_pct": 4.8,
+    "log10_pvalue_drop_median": 0.0,
+    "log10_pvalue_drop_median_when_created": 0.21,
+    "transferability_pct": 100.0,
+    "seconds_per_query": 9.112
+  }
+}

@@ -8,6 +8,7 @@ venv/
 # Generated data: Tier 0 is regenerable from its seed (see README), and the
 # course forbids committing the Tier 1 .npz (project PDF, Section 10).
 data/
+tier1_*.npz
 
 # Model weights: the checkpoints are ~140 KB each, so they are committed so
 # that E2, E3 and E4 are all computed from the same model. Anything larger
