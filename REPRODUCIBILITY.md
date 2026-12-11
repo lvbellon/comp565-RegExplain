@@ -223,10 +223,18 @@ Re-running E2 twice on this machine gave bit-identical metrics; only
 
 ## Still to verify
 
-- **DiCE genetic and gradient necessity and sufficiency** cannot be verified by
-  comparison: genetic is unseeded, and both depend on the wall-clock `--timeout`.
-  Only greedy, which is deterministic, was reproduced exactly. An independent
-  genetic sufficiency run is the one check still open.
+- **DiCE genetic and gradient *necessity*** cannot be verified by comparison:
+  genetic is unseeded, and both depend on the wall-clock `--timeout`, so the
+  numbers that discriminate between attributions are the ones least checkable.
+  Only greedy, which is deterministic, was reproduced exactly.
+
+  Genetic *sufficiency* was re-run independently and does reproduce: 0.0% in all
+  six configurations, with 4 of 4 valid counterfactuals for every one of the 30
+  inputs, no timeouts and no DiCE errors. Worth reading as confirmation but not
+  as a demanding test -- with 31 to 36 positions left free there is so much
+  headroom that the result is saturated, which is itself the finding: freezing
+  the top-5 or top-10 attributed positions does not come close to destroying a
+  counterfactual in a 41 bp window.
 - **Ledidi** beyond the rate comparison above: the per-counterfactual CSVs and
   the comparison table were not checked file by file.
 - `src/e3_run.py` end to end. The December 4 pass reran `e3_metrics.py` over the
