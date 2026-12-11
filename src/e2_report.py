@@ -27,7 +27,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import logomaker
-from scipy.stats import spearmanr
+from scipy.stats import spearmanr, wilcoxon
 from sklearn.metrics import average_precision_score
 
 from data import onehot, load_tier0
@@ -321,6 +321,14 @@ def main():
         "n": n, "model": settings["model"], "seeds": {**settings["seeds"], **SEEDS},
         "motif_auprc": {k: stat(v) for k, v in ap.items()},
         "deletion_auc": {k: stat(v) for k, v in del_auc.items()},
+        # Paired across the same sequences: is the ISM/DeepLIFT motif-AUPRC gap real?
+        # PDF 7.4 reports DeepLIFT well ahead (0.68 vs 0.47); we report this p in the
+        # README, so it is computed here rather than by hand.
+        "motif_auprc_ism_vs_deeplift_wilcoxon": {
+            "statistic": float(wilcoxon(ap["ISM"], ap["DeepLIFT"]).statistic),
+            "p_value": float(wilcoxon(ap["ISM"], ap["DeepLIFT"]).pvalue),
+            "n_pairs": int(len(ap["ISM"])),
+        },
         "agreement_ism_vs_deeplift": stat(agree),
         "agreement_ism_vs_deeplift_uniform": stat(agree_unif),
         "reference_sensitivity_spearman": stat(ref_sens),

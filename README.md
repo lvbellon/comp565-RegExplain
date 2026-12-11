@@ -98,7 +98,11 @@ bash run_e1.sh                              # ~10 min on a laptop CPU
 
 ### Reproduce E2 (attributions)
 
-Needs `data/tier0.npz` and `models/tier0_seed1.pt` from the E1 step above.
+Needs `data/tier0.npz` and `models/tier0_seed1.pt` from the E1 step above. The
+numbers below were regenerated on December 11 against the **committed**
+checkpoint; the first E2 run (November 30) predated it and used a locally
+trained file at the same path, so its tables were off by about 0.03 AUPRC.
+See `REPRODUCIBILITY.md`.
 
 ```bash
 python src/attributions.py      # ISM + DeepLIFT on 200 sequences (~30 s)
@@ -137,16 +141,23 @@ writes `e2_summary.csv`, `e2_per_sequence.csv`, `deletion_curves.csv`,
 
 | | ISM | DeepLIFT (shuffled) | DeepLIFT (uniform) | Random |
 |---|---|---|---|---|
-| Motif AUPRC, median | 0.762 | 0.755 | 0.761 | 0.178 |
-| Deletion AUC, median (lower better) | 0.311 | 0.281 | — | 0.433 |
-| Seconds per sequence | 0.050 | 0.020 | — | — |
+| Motif AUPRC, median | 0.730 | 0.732 | 0.736 | 0.178 |
+| Deletion AUC, median (lower better) | 0.304 | 0.276 | — | 0.424 |
 
 PDF Section 7.4 reports DeepLIFT beating ISM on motif AUPRC (0.68 vs 0.47) and
 ISM winning the deletion curve. We measure **a tie on AUPRC** (paired Wilcoxon
-p = 0.10) and **DeepLIFT slightly ahead on the deletion curve**. Reference
+p = 0.07, `motif_auprc_ism_vs_deeplift_wilcoxon` in `e2_summary.json`) and
+**DeepLIFT slightly ahead on the deletion curve**. Reference
 sensitivity does reproduce: shuffled vs uniform agree at Spearman 0.947 and the
 median change in motif AUPRC is exactly 0.0000, so the reference choice does not
-matter here. ISM vs DeepLIFT agreement is Spearman 0.741 (IQR 0.664–0.792).
+matter here. ISM vs DeepLIFT agreement is Spearman 0.743 (IQR 0.674–0.789).
+
+Timing is deliberately not tabulated. DeepLIFT is the cheaper method on any
+machine — one backward pass per sequence against ISM's 303 forward passes, the
+10 reference shuffles being averaged into a single baseline, not 10 passes —
+but the ratio is not portable: 2.5x on the Windows machine E2 was first run on,
+60x here. `seconds_per_sequence` in `attr_settings.json` is the measured value
+and is the one field of E2 that does not reproduce.
 
 The handout attributes its gap to ISM saturating when several motif copies are
 present. That is not what the data shows, and `python src/e2_report.py`
@@ -155,8 +166,8 @@ reproduces the table below (`results/e2/motif_copies.csv`):
 | embedded copies | n | ISM, all copies | DeepLIFT, all copies | ISM, top copy only | DeepLIFT, top copy only |
 |---|---|---|---|---|---|
 | 1 | 73 | 1.000 | 1.000 | 1.000 | 1.000 |
-| 2 | 65 | 0.646 | 0.612 | 1.000 | 1.000 |
-| 3 | 62 | 0.704 | 0.726 | 1.000 | 1.000 |
+| 2 | 65 | 0.634 | 0.612 | 1.000 | 1.000 |
+| 3 | 62 | 0.688 | 0.678 | 1.000 | 1.000 |
 
 Both methods are perfect on single-instance sequences and both fall by the same
 amount on multi-instance ones, so the loss is not ISM-specific. Scoring each

@@ -1,4 +1,4 @@
 n_instances,p_bound,auprc_all_copies_ISM,auprc_all_copies_DeepLIFT,auprc_top_copy_ISM,auprc_top_copy_DeepLIFT
-1,0.6827,1.0,1.0,1.0,1.0
-2,0.8853,0.6462,0.6124,1.0,1.0
-3,0.9721,0.7041,0.7261,1.0,1.0
+1,0.69,1.0,1.0,1.0,1.0
+2,0.9352,0.6344,0.6123,1.0,1.0
+3,0.9684,0.6878,0.6777,1.0,1.0

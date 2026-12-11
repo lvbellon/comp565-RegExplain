@@ -22,3 +22,6 @@ __pycache__/
 .ipynb_checkpoints/
 
 # Results are committed (small CSV/JSON/PNG), but not model predictions over 1 MB
+
+# macOS Finder metadata
+.DS_Store
