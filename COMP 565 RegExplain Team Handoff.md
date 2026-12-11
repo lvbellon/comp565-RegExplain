@@ -150,7 +150,7 @@ Tick items as you finish them; each list ends with the report pieces that person
 - [ ] E4 overlap: precision@k of edited positions vs top-k ISM and top-k DeepLIFT, always next to a random control
 - [ ] E4 necessity: only the top 5 / top 10 positions may change; fraction of inputs that still get a valid counterfactual
 - [ ] E4 sufficiency: freeze the top 5 / top 10 positions; how many counterfactuals the freeze destroys
-- [ ] Write: E2 and E4 results. **Note the handout's framing does not survive our data:** we measure a *tie* on motif AUPRC (0.730 ISM vs 0.732 DeepLIFT, paired Wilcoxon p = 0.07) and DeepLIFT slightly *ahead* on the deletion curve, and the multi-copy table shows the AUPRC loss is not ISM-specific saturation but the metric marking every embedded copy while the global max pool only uses one. Write what we measured, and say where it departs from PDF 7.4.
+- [ ] Write: E2 and E4 results. **Note the handout's framing does not survive our data:** en motif AUPRC no hay ni lo uno ni lo otro: la diferencia es despreciable pero no es empate (mediana 0.730 ISM vs 0.732 DeepLIFT, pero el test apareado favorece a ISM, que gana en 102 de 200 secuencias, p = 0.040 a precisión completa; no calcular ese test desde `e2_per_sequence.csv`, que está redondeado a %.6f y da 0.073). DeepLIFT sí queda ligeramente *adelante* en la curva de deletion, and the multi-copy table shows the AUPRC loss is not ISM-specific saturation but the metric marking every embedded copy while the global max pool only uses one. Write what we measured, and say where it departs from PDF 7.4.
 
 ### Person 3: Counterfactuals (cAI)
 
