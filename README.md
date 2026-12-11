@@ -221,6 +221,190 @@ Tier 0 background (A/C/G/T = 0.3/0.2/0.2/0.3) has no relationship to GATA1.
 This is a limitation of dinucleotide-shuffled negatives as a *counterfactual*
 testbed, and belongs in the discussion section.
 
+### Reproduce E4 (where attributions and counterfactuals meet)
+
+E4 asks whether the positions a counterfactual edits are the positions an attribution ranks
+highest (overlap), and whether those positions are needed or sufficient to flip the label
+(necessity and sufficiency). Everything here runs on Tier 0, with `models/tier0_seed1.pt` and the
+50 query sequences of E3 (`results/e3/tier0/queries.csv`).
+
+**Why E4 has its own attribution run.** The E2 maps (`results/e2/`) cover 200 test *positives*
+(sequences with an embedded motif). The E3 queries are test sequences the model scores
+*negative*, and the two sets share only 4 of 50 sequences. Overlap computed from the E2 maps would
+use 4 sequences, so `e4_attributions.py` recomputes ISM and DeepLIFT on the E3 queries (handoff
+H11), with the same functions and conventions as E2.
+
+**Needs:** E1 to E3 outputs in place: `data/tier0.npz`, `models/tier0_seed1.pt`, and
+`results/e3/tier0/{queries.csv,cfs_gradient.csv,cfs_genetic.csv,cfs_greedy.csv}`.
+
+**E4.1, overlap:**
+
+```bash
+python src/e4_attributions.py                  # ISM + DeepLIFT on the 50 E3 queries   (~1 min)
+python src/overlap.py                          # precision@k + random control          (seconds)
+```
+
+**E4.2, necessity and sufficiency.** One CSV per configuration in `results/e4/ns_runs/`;
+configurations that already exist are skipped, so every command can be interrupted and re-run.
+
+```bash
+python src/necsuf.py --methods greedy                                                      # 50 inputs, no time limit
+python src/necsuf.py --methods genetic  --modes sufficiency --n 30
+python src/necsuf.py --methods genetic  --modes necessity   --n 30 --timeout 60
+python src/necsuf.py --methods gradient --modes sufficiency --n 30 --timeout 300
+python src/necsuf.py --methods gradient --modes necessity   --n 30 --timeout 300
+```
+
+**Retries.** Some DiCE queries hit the time limit. `--retry-timeouts` re-runs only the inputs
+whose saved result is a `TimeoutError`, with the (larger) `--timeout` given now, and updates the
+CSV in place (column `rerun_timeout`). Limits in our run: genetic retries at 300 s, gradient
+retries at 900 s.
+
+**Retries applied in our run.** Our run retried only part of the timeouts of some cells, so that
+the cost stayed bounded. The exact ids and limits are stored in the CSVs (column
+`rerun_timeout`) and listed by:
+
+```bash
+python src/retry_log.py        # writes results/e4/retry_log.txt
+```
+
+The ids are the inputs that timed out in *our* run; DiCE genetic is unseeded and timeouts depend
+on machine speed, so a fresh run can time out on different inputs. A retry command has this form
+(one attribution per terminal in our run; `--ids` is optional and restricts the retry to those
+inputs):
+
+```bash
+python src/necsuf.py --methods gradient --modes necessity --ks 5 --attrs ism --n 30 \
+    --retry-timeouts --timeout 900 --ids <ids from retry_log.txt>
+```
+
+Do not run `--report` while another `necsuf.py` process is still writing CSVs.
+
+**Report and figures.**
+
+```bash
+python src/necsuf.py --report                              # the figure used in the report
+python src/necsuf.py --report --final-budget               # optional: both rows after retries
+```
+
+`--report` writes `results/e4/necsuf_summary.csv` and `results/e4/necsuf.png`. By default the
+necessity row is drawn from `*_base_pct` (same time limit for every attribution) and the
+sufficiency row from `*_pct` (after retries); the figure title says so. `--final-budget` draws
+both rows from `*_pct` and overwrites `necsuf.png`, so copy the default figure first if you want
+to keep both. The report uses the default figure (reasons under "Time limits").
+
+Rough cost on a laptop CPU (our runs, approximate): greedy seconds; genetic sufficiency about
+3 min per configuration; genetic necessity 5 to 25 min per configuration; DiCE gradient 40 min
+or more per configuration, because one query takes about 80 s.
+
+**Outputs**
+
+| File | Content |
+|---|---|
+| `results/e4/attr_{ism,deeplift}_queries.npy` | (50, 4, 101) attribution maps, rows follow `queries.csv` (H11) |
+| `results/e4/pos_{ism,deeplift}_queries.npy` | (50, 101) per-position scores used for the top-k |
+| `results/e4/overlap_summary.csv`, `overlap_per_cf.csv` | precision@k, control, 95% intervals |
+| `results/e4/overlap_precision.png` | overlap figure |
+| `results/e4/ns_runs/*.csv` | per input and configuration: allowed positions, CFs found, valid CFs, error, `rerun_timeout` |
+| `results/e4/necsuf_summary.csv` | necessity and sufficiency table (both `*_pct` and `*_base_pct`) |
+| `results/e4/retry_log.txt` | retries applied (ids and limits), from `src/retry_log.py` |
+| `results/e4/necsuf.png` | necessity (base limit) and sufficiency (after retries) figure; the last `--report` run decides what it shows |
+
+**Definitions (state these in the report)**
+
+* **Editable window**: positions 30 to 70, the same 41 bp as E3. Top-k positions are chosen inside
+  the window by `|score|` of the *original* sequence; random sets are drawn from the window too.
+* **Position scores** are those of E2, on P(bound): ISM = mean over the three alternative bases of
+  P(original) minus P(mutant); DeepLIFT (Captum, Rescale) = sum of the four channel contributions,
+  reference = average of 10 dinucleotide shuffles.
+* **precision@k** of a counterfactual with edited set E = |E ∩ top-k| / min(k, |E|). The random
+  control is exact, `max(k, |E|) / 41`, so it has no sampling noise. Means are taken per input
+  first, then over inputs, with a 95% bootstrap interval over inputs.
+* **Necessity of S**: only the positions in S may change; reported as the share of inputs that
+  still get a valid counterfactual. **Sufficiency of S**: S is frozen, the rest of the window may
+  change; reported, as the project PDF defines it, as the share of inputs whose counterfactual the
+  freeze destroys. (These labels are the PDF's; they are the reverse of the usual causal usage.
+  Use the PDF's terms in the report text.) S = top-5 or top-10 by ISM, by DeepLIFT, or k random
+  positions.
+* **Valid** = P(bound) >= 0.5 under the seed-1 model, as in E3. Only inputs that had a valid
+  counterfactual in E3 are counted (`baseline_valid`); in our run that is every input.
+
+**Time limits (needed to read the DiCE numbers)**
+
+DiCE has no time limit and, when the editable set is too small to flip an input, can search for
+hours. With `--timeout` each DiCE query runs in a child process that is killed at the limit, and
+the input is recorded as "no counterfactual within the budget" (error column starts with
+`TimeoutError`). Limits used: genetic 60 s, gradient 300 s; retries as above.
+
+* A timeout is **not** a proof that no counterfactual exists. Necessity values for the DiCE
+  methods are lower bounds, comparable across attributions within a method but not with greedy,
+  which has no limit.
+* Retries were not applied equally to every attribution. So `necsuf_summary.csv` has two versions
+  of each percentage: `*_pct` (after retries) and `*_base_pct` (any input that needed a retry
+  counts as unsolved, which is the base limit for every attribution). Necessity uses
+  `*_base_pct`, because retries were uneven. Sufficiency uses `*_pct`, because in the base version
+  every retried input would count as "destroyed", which is a clock artifact.
+* **Not every failure is a time limit.** Some DiCE queries finish without a counterfactual
+  (`UserConfigValidationException: No counterfactuals found`; the message is truncated in our
+  count). Failures per configuration, from the saved CSVs (configurations not listed have none):
+
+| Configuration | Time limit | DiCE "no counterfactuals" |
+|---|---|---|
+| genetic necessity, DeepLIFT k=5 | 15 | 3 |
+| genetic necessity, DeepLIFT k=10 | 2 | 0 |
+| genetic necessity, ISM k=5 / k=10 | 5 / 1 | 0 |
+| genetic necessity, random k=5 / k=10 | 19 / 5 | 0 |
+| gradient necessity, DeepLIFT k=5 | 14 | 7 |
+| gradient necessity, DeepLIFT k=10 | 17 | 0 |
+| gradient necessity, ISM k=5 | 2 | 3 |
+| gradient necessity, ISM k=10 | 1 | 2 |
+| gradient necessity, random k=5 | 14 | 6 |
+| gradient necessity, random k=10 | 18 | 0 |
+| gradient sufficiency, DeepLIFT k=10 | 0 | 3 |
+| gradient sufficiency, ISM k=5 / k=10 | 0 / 0 | 1 / 1 |
+| gradient sufficiency, random k=10 | 0 | 1 |
+
+  To regenerate it, count the inputs with `n_valid == 0` in each `results/e4/ns_runs/*.csv` by the
+  start of their `error` value (`TimeoutError` versus `RuntimeError: UserConfigValidation...`).
+* **Sufficiency counts every input without a counterfactual as "destroyed"**, including DiCE "no
+  counterfactuals found". The small DiCE-gradient values (3 to 10%) are therefore inputs where
+  DiCE returned nothing with S frozen. DiCE does not show that none exists, and the random control
+  gives the same order (0 to 1 input of 30), so we do not read them as an effect of freezing the
+  top positions.
+* **Sample sizes:** overlap uses all 50 inputs; necessity and sufficiency use 50 for greedy and
+  the first 30 of the 50 for DiCE genetic and gradient.
+* **Parallel runs.** The first gradient cells (ISM necessity, and sufficiency for all three
+  attributions at k=10 and ISM and DeepLIFT at k=5) ran one at a time with default thread
+  settings. The later gradient cells (DeepLIFT and random necessity at k=5 and k=10, random
+  sufficiency at k=5) ran as five parallel processes with `OMP_NUM_THREADS=1` and
+  `MKL_NUM_THREADS=1`, and so did the retries (up to eight at once). The time limit counts
+  wall-clock seconds, so a loaded machine can turn slow queries into timeouts.
+
+**Safety checks built into `necsuf.py`**
+
+* A masked greedy must reproduce `results/e3/tier0/cfs_greedy.csv` when the whole window is
+  allowed (`selftest ok` at the start of each run).
+* Every counterfactual may differ from its input only at allowed positions; the run aborts
+  otherwise, because the freeze would not have worked.
+* DiCE errors are counted and printed, never hidden. If every query of a configuration fails, run
+  `python src/counterfactuals.py --smoke --probe` before trusting anything (PDF Section 6).
+
+**E4 seeds**
+
+| What | Seed |
+|---|---|
+| E3 query inputs | `--seed 0` (E3) |
+| DeepLIFT reference shuffles | 565 |
+| Random-control position sets | `np.random.default_rng([565, input_id, k])` |
+| Bootstrap intervals | 565 |
+| DiCE genetic | not seeded by `generate_cfs`: numbers vary slightly between runs |
+
+`e4_attributions.py`, `overlap.py` and greedy are deterministic. DiCE results also depend on
+machine speed through the time limits, so re-running genetic or gradient can move individual cells
+by a few inputs. The pattern we expect to hold: ISM above random at top-5 in all three methods;
+DeepLIFT near random for the two DiCE methods, with greedy intermediate (60% vs 34% at top-5);
+sufficiency near 0 for every set.
+
 ### Seeds
 
 | What | Seed |
@@ -234,6 +418,8 @@ testbed, and belongs in the discussion section.
 | E2 random-attribution control, and the deletion-curve background | 566 |
 | E2 deletion tie-break | 567 |
 | E2 example sequence for `attribution_logo.png` | 569 |
+| E3 query inputs | 0 |
+| E4 (see the E4 seeds table above) | 565 |
 
 PDF Section 2 requires the second Tier 0 model to be trained on an
 *independently simulated* dataset, so model 2 uses both a different simulation

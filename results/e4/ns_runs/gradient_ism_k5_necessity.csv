@@ -1,0 +1,31 @@
+method,attribution,k,mode,input_id,n_allowed,n_cfs,n_valid,baseline_valid,error,rerun_timeout
+gradient,ism,5,necessity,0,5,0,0,True,TimeoutError: no counterfactual within 900.0s,900.0
+gradient,ism,5,necessity,1,5,4,4,True,,
+gradient,ism,5,necessity,2,5,4,4,True,,
+gradient,ism,5,necessity,3,5,4,4,True,,
+gradient,ism,5,necessity,4,5,4,4,True,,
+gradient,ism,5,necessity,5,5,4,4,True,,
+gradient,ism,5,necessity,6,5,4,4,True,,
+gradient,ism,5,necessity,7,5,4,4,True,,
+gradient,ism,5,necessity,8,5,4,4,True,,
+gradient,ism,5,necessity,9,5,4,4,True,,
+gradient,ism,5,necessity,10,5,0,0,True,TimeoutError: no counterfactual within 900.0s,900.0
+gradient,ism,5,necessity,11,5,4,4,True,,
+gradient,ism,5,necessity,12,5,2,2,True,,900.0
+gradient,ism,5,necessity,13,5,4,4,True,,900.0
+gradient,ism,5,necessity,14,5,0,0,True,RuntimeError: UserConfigValidationException: No counterfactuals found for any of the query points! Kindly check your configuration.,900.0
+gradient,ism,5,necessity,15,5,4,4,True,,
+gradient,ism,5,necessity,16,5,4,4,True,,
+gradient,ism,5,necessity,17,5,4,4,True,,900.0
+gradient,ism,5,necessity,18,5,4,4,True,,
+gradient,ism,5,necessity,19,5,4,4,True,,
+gradient,ism,5,necessity,20,5,4,4,True,,
+gradient,ism,5,necessity,21,5,0,0,True,RuntimeError: UserConfigValidationException: No counterfactuals found for any of the query points! Kindly check your configuration.,900.0
+gradient,ism,5,necessity,22,5,4,4,True,,
+gradient,ism,5,necessity,23,5,0,0,True,RuntimeError: UserConfigValidationException: No counterfactuals found for any of the query points! Kindly check your configuration.,900.0
+gradient,ism,5,necessity,24,5,4,4,True,,
+gradient,ism,5,necessity,25,5,4,4,True,,
+gradient,ism,5,necessity,26,5,4,4,True,,
+gradient,ism,5,necessity,27,5,4,4,True,,
+gradient,ism,5,necessity,28,5,4,4,True,,
+gradient,ism,5,necessity,29,5,1,1,True,,900.0

@@ -1,0 +1,16 @@
+python src/necsuf.py --methods genetic --modes necessity --ks 10 --attrs deeplift --retry-timeouts --timeout 300 --ids 1 4 17   # 3 retried, 2 still without CF; 2 TimeoutError rows remain in this file
+python src/necsuf.py --methods genetic --modes necessity --ks 5 --attrs deeplift --retry-timeouts --timeout 300 --ids 1 4 5 7 9 10 20 21   # 8 retried, 6 still without CF; 15 TimeoutError rows remain in this file
+python src/necsuf.py --methods genetic --modes necessity --ks 10 --attrs ism --retry-timeouts --timeout 300 --ids 21   # 1 retried, 1 still without CF; 1 TimeoutError rows remain in this file
+python src/necsuf.py --methods genetic --modes necessity --ks 5 --attrs ism --retry-timeouts --timeout 300 --ids 11 14 21 23 29   # 5 retried, 5 still without CF; 5 TimeoutError rows remain in this file
+python src/necsuf.py --methods genetic --modes necessity --ks 10 --attrs random --retry-timeouts --timeout 300 --ids 2 8 11 12 26 27   # 6 retried, 5 still without CF; 5 TimeoutError rows remain in this file
+python src/necsuf.py --methods genetic --modes necessity --ks 5 --attrs random --retry-timeouts --timeout 300 --ids 1 4 5 7 9 10 20 21   # 8 retried, 8 still without CF; 19 TimeoutError rows remain in this file
+python src/necsuf.py --methods gradient --modes sufficiency --ks 10 --attrs deeplift --retry-timeouts --timeout 900 --ids 9 10 12 23 29   # 5 retried, 3 still without CF; 0 TimeoutError rows remain in this file
+python src/necsuf.py --methods gradient --modes necessity --ks 5 --attrs deeplift --retry-timeouts --timeout 900 --ids 0 1 4 5 6 9 10 11   # 8 retried, 7 still without CF; 14 TimeoutError rows remain in this file
+python src/necsuf.py --methods gradient --modes sufficiency --ks 5 --attrs deeplift --retry-timeouts --timeout 900 --ids 12 23   # 2 retried, 0 still without CF; 0 TimeoutError rows remain in this file
+python src/necsuf.py --methods gradient --modes necessity --ks 10 --attrs ism --retry-timeouts --timeout 900 --ids 0 6 12 14 20 21 23 29   # 8 retried, 3 still without CF; 1 TimeoutError rows remain in this file
+python src/necsuf.py --methods gradient --modes sufficiency --ks 10 --attrs ism --retry-timeouts --timeout 900 --ids 3 4 9 10 11 12 21 22 23 29   # 10 retried, 1 still without CF; 0 TimeoutError rows remain in this file
+python src/necsuf.py --methods gradient --modes necessity --ks 5 --attrs ism --retry-timeouts --timeout 900 --ids 0 10 12 13 14 17 21 23 29   # 9 retried, 5 still without CF; 2 TimeoutError rows remain in this file
+python src/necsuf.py --methods gradient --modes sufficiency --ks 5 --attrs ism --retry-timeouts --timeout 900 --ids 1 10 12 18 21 23 29   # 7 retried, 1 still without CF; 0 TimeoutError rows remain in this file
+python src/necsuf.py --methods gradient --modes sufficiency --ks 10 --attrs random --retry-timeouts --timeout 900 --ids 10 21 23 29   # 4 retried, 1 still without CF; 0 TimeoutError rows remain in this file
+python src/necsuf.py --methods gradient --modes necessity --ks 5 --attrs random --retry-timeouts --timeout 900 --ids 0 1 4 5 6 9 10 11   # 8 retried, 6 still without CF; 14 TimeoutError rows remain in this file
+python src/necsuf.py --methods gradient --modes sufficiency --ks 5 --attrs random --retry-timeouts --timeout 900 --ids 12 23 29   # 3 retried, 0 still without CF; 0 TimeoutError rows remain in this file

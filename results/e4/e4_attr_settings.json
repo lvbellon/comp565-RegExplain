@@ -1,0 +1,13 @@
+{
+  "model": "models/tier0_seed1.pt",
+  "queries": "results/e3/tier0/queries.csv",
+  "n": 50,
+  "max_abs_p_diff_vs_queries_csv": 5.960311889596781e-07,
+  "seeds": {
+    "sample": 565,
+    "reference": 565,
+    "shuffle_selftest": 7
+  },
+  "reference_shuffles": 10,
+  "conventions": "identical to results/e2/attr_settings.json"
+}
