@@ -14,8 +14,8 @@
   "deeplift_position_score": "sum of all four channel contributions",
   "deeplift_rule": "Captum DeepLift, Rescale",
   "seconds_per_sequence": {
-    "ism": 0.05041872849978972,
-    "deeplift": 0.020159399000112897
+    "ism": 0.15937508457998775,
+    "deeplift": 0.002600462080008583
   },
-  "mean_p_bound": 0.7847889065742493
+  "mean_p_bound": 0.7785485982894897
 }
