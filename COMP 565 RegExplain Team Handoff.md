@@ -115,6 +115,8 @@ comm -12 /tmp/e2.txt /tmp/e3.txt | wc -l     # 4  (tail -n +2 drops the
 
 So E4's precision@k cannot be built from the committed `results/e2/attr_*.npy`. Doing it anyway produces a number over 4 sequences that looks like a weak or noisy result rather than a sampling mismatch, and the random control will look just as bad. Re-run ISM and DeepLIFT on the 50 E3 queries first (H11), using `models/tier0_seed1.pt` — the same checkpoint `results/e2/attr_settings.json` and `results/e3/tier0/run_config.json` both name, which is what keeps E2, E3 and E4 comparable.
 
+**Naming the checkpoint was not enough, and this caught us.** E2 ran on Nov 30; the shared checkpoints landed on Dec 4 (H3). So until Dec 11 `results/e2/` held numbers produced by a *locally trained* `models/tier0_seed1.pt` — same path, different weights — while E3 and E4 used the committed one. P(bound) differed by up to 0.246 per sequence and motif AUPRC by about 0.03. E2 has been regenerated against the committed checkpoint and the README table updated; see the December 11 addendum in `REPRODUCIBILITY.md`. The lesson for anything still to run: assert that the model reproduces a recorded probability before trusting its output, the way `src/e4_attributions.py` does, rather than only recording the path.
+
 ## Task checklists
 
 Tick items as you finish them; each list ends with the report pieces that person writes.
@@ -148,7 +150,7 @@ Tick items as you finish them; each list ends with the report pieces that person
 - [ ] E4 overlap: precision@k of edited positions vs top-k ISM and top-k DeepLIFT, always next to a random control
 - [ ] E4 necessity: only the top 5 / top 10 positions may change; fraction of inputs that still get a valid counterfactual
 - [ ] E4 sufficiency: freeze the top 5 / top 10 positions; how many counterfactuals the freeze destroys
-- [ ] Write: E2 and E4 results, the discussion of why DeepLIFT beats ISM on AUPRC (saturation) and why ISM wins the deletion curve (circular metric)
+- [ ] Write: E2 and E4 results. **Note the handout's framing does not survive our data:** en motif AUPRC no hay ni lo uno ni lo otro: la diferencia es despreciable pero no es empate (mediana 0.730 ISM vs 0.732 DeepLIFT, pero el test apareado favorece a ISM, que gana en 102 de 200 secuencias, p = 0.040 a precisión completa; no calcular ese test desde `e2_per_sequence.csv`, que está redondeado a %.6f y da 0.073). DeepLIFT sí queda ligeramente *adelante* en la curva de deletion, and the multi-copy table shows the AUPRC loss is not ISM-specific saturation but the metric marking every embedded copy while the global max pool only uses one. Write what we measured, and say where it departs from PDF 7.4.
 
 ### Person 3: Counterfactuals (cAI)
 

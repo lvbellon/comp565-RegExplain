@@ -2,8 +2,9 @@
 
 Run on **December 4, 2026** against `main` at commit `b1d1083`, which at that
 point contained E1 (Tier 0 and Tier 1 models) and E3 (counterfactuals on both
-tiers). E2 lives on the `xai` branch and was **not** covered; this pass should
-be repeated once it merges.
+tiers). E2 lived on the `xai` branch and was **not** covered then; E4 did not
+exist yet. Both are covered by the December 11 addendum below, which is where
+the one substantive problem this document records was found.
 
 ## Result
 
@@ -129,15 +130,140 @@ because the counterfactuals for the sequence they happen to draw did not change.
 Anyone reproducing this should expect agreement to within about two percentage
 points on rates, not exact equality.
 
+## Addendum, December 11: E4 verifies, and E2 was off-model
+
+Run against `main` at commit `0a9bdb1`, which added Andrea's E2 (pull request
+\#3), Lu's E4 (\#6) and the Ledidi extension. Same machine and virtualenv as the
+December 9 addendum.
+
+### E4 reproduces
+
+| Check | Result |
+| --- | --- |
+| `src/overlap.py` rerun | every CSV and `overlap_precision.png` byte-identical |
+| `src/necsuf.py --report` rerun | `necsuf_summary.csv` byte-identical, `necsuf.png` pixel-identical |
+| `src/necsuf.py --methods greedy --force`, 50 inputs x 12 configs | all six percentages exact (96 / 60 / 94 / 92 / 74 / 34); 10 of 12 per-input CSVs byte-identical |
+| `selftest_greedy` (masked greedy must reproduce `cfs_greedy.csv`) | passes |
+| precision@k recomputed from the raw counterfactual sequences, independent code | gradient and genetic agree to 1e-16 |
+| necessity and sufficiency recomputed independently, 36 configs | all 72 percentages agree exactly |
+| `n_allowed` equals k (necessity) and 41 - k (sufficiency) | correct in all 36 files |
+| `edited_positions` against the actual sequence diff, 592 counterfactuals | no disagreement, no edit outside the window |
+
+Three of the 600 greedy rows differ in `n_valid`, and the top-10 ISM position
+set differs on 2 of the 50 inputs, both for the reason in the Ledidi addendum:
+the attribution maps agree to about 4e-07 absolute (1e-06 relative) rather than
+exactly, and greedy's strict-improvement test and `argsort` resolve near-ties
+differently on either side of that. The clearest case is input 26 under the
+random top-5 set, where the best allowed single substitution changes P(bound) by
+**-3e-08**: none of those five positions touches the motif, so whether greedy
+takes four pointless edits or stops immediately is decided by float noise. No
+reported percentage moves. The maps are deterministic *within* a machine: two
+runs here, one of them single-threaded, agree bit-for-bit.
+
+### One bug, in `src/overlap.py`
+
+`precision@k` divided by `min(k, n)` with `n` the *length of the
+`edited_positions` list*. Greedy can revisit a position in a later round (A to
+C, then C to G), so 4 of its 200 counterfactuals list one position twice
+(`67;67`, `58;58`, `34;34`, `32;32`) while differing from the input at one
+position. Those counterfactuals were scored out of 2 instead of 1. Fixed to
+`len(set(E))`, which raises greedy's precision and leaves gradient and genetic
+untouched (neither ever repeats a position):
+
+| | before | after |
+| --- | --- | --- |
+| greedy, ISM, k=5 / k=10 | 0.8163 / 0.9032 | 0.8263 / 0.9132 |
+| greedy, DeepLIFT, k=5 / k=10 | 0.1767 / 0.3690 | 0.1792 / 0.3740 |
+
+The error understated greedy, so E4's conclusion was conservative, not
+overstated. E3's own sparsity metric is unaffected: `e3_metrics.py` measures a
+real Hamming distance rather than parsing the column.
+
+### E2's committed results were not produced by the committed checkpoint
+
+E2's 200 sampled sequences regenerate exactly: `seqs.npy`, `mask.npy` and the
+`test_index` column of `e2_indices.csv` are byte-identical. But `p_bound`
+differed by up to **0.246**, and mean P(bound) by 0.7848 against 0.7785.
+Evaluating the committed `models/tier0_seed1.pt` over the committed
+`results/e2/seqs.npy` reproduces the fresh run to 5e-07 and misses the committed
+file by 0.246; `tier0_seed2.pt` and `tier1_seed1.pt` are further still. The
+dates give it away: E2 was run on **November 30** and the shared checkpoints
+landed on **December 4**, so E2 ran against a locally trained file at the same
+path, and `attr_settings.json` has been naming a model it does not describe ever
+since. E3 and E4 both use the committed checkpoint, so E2 was the only section
+off-model.
+
+E2 was therefore regenerated against the committed checkpoint. Every conclusion
+survives and two get stronger, but the numbers move:
+
+| | before | after |
+| --- | --- | --- |
+| Motif AUPRC median: ISM / DeepLIFT / uniform / random | 0.762 / 0.755 / 0.761 / 0.178 | 0.730 / 0.732 / 0.736 / 0.178 |
+| Deletion AUC median: ISM / DeepLIFT / random | 0.311 / 0.281 / 0.433 | 0.304 / 0.276 / 0.424 |
+| ISM vs DeepLIFT Spearman, median | 0.741 | 0.743 |
+| Reference sensitivity Spearman, median | 0.9469 | 0.9471 |
+| Median motif-AUPRC shift, uniform minus shuffled | exactly 0.0000 | exactly 0.0000 |
+| Paired Wilcoxon, ISM vs DeepLIFT AUPRC | p = 0.035 | p = 0.040 |
+| Multi-copy AUPRC, 2 copies: ISM / DeepLIFT | 0.646 / 0.612 | 0.634 / 0.612 |
+| Multi-copy AUPRC, 3 copies: ISM / DeepLIFT | 0.704 / 0.726 | 0.688 / 0.678 |
+| Top-copy-only AUPRC, both methods | exactly 1.000 | exactly 1.000 |
+
+At three copies DeepLIFT no longer sits *above* ISM, so "both methods fall by
+the same amount, the loss is not ISM-specific" is now visible in the table
+instead of in spite of it.
+
+### The Wilcoxon p in the README was wrong, for a separate reason
+
+It was not computed by any script: it was worked out by hand and typed in, so it
+could never be checked. It is now
+`motif_auprc_ism_vs_deeplift_wilcoxon` in `e2_summary.json` — and computing it
+properly changes the claim.
+
+The README reported "a tie on AUPRC, p = 0.10". At full precision the test gives
+**p = 0.035 on the old data and 0.040 on the new**, both favouring **ISM**. The
+checkpoint is not the variable; the arithmetic was. `e2_per_sequence.csv` is
+written with `float_format="%.6f"`, which turns 31 exact ties into 59, and
+Wilcoxon drops ties, so a test computed from that file loses power and returns
+0.073 (0.105 on the old data). `e2_report.py` now computes it from the
+full-precision arrays, before any rounding.
+
+The honest reading is not "a tie" but **negligible yet consistent**: the
+per-sequence difference averages 0.004 AUPRC, ISM wins 102 of 200 sequences, and
+on n = 200 paired samples that is detectable at p = 0.04 while meaning nothing
+against an IQR spanning 0.57 to 1.00. Note also that DeepLIFT's *median* is
+0.002 higher while the paired test favours ISM — median and signed-rank
+disagree in direction, which is what tiny consistent differences look like. The
+report should argue from the effect size, not the p-value.
+
+This cuts the other way from the project description, which has DeepLIFT well
+ahead (0.68 vs 0.47), so our departure from PDF 7.4 is larger than the README
+claimed, not smaller.
+
+Re-running E2 twice on this machine gave bit-identical metrics; only
+`seconds_per_sequence` moved, the same wall-clock caveat as `train_seconds`.
+
 ## Still to verify
 
-- **E2** (`src/attributions.py`, `src/e2_report.py`). It reached `main` on
-  December 9 in pull request #3, but no pass has regenerated its outputs. It
-  produces the `results/e2/attr_*.npy` maps that E4 consumes, so it remains the
-  untested link in the chain.
+- **DiCE genetic and gradient *necessity*** cannot be verified by comparison:
+  genetic is unseeded, and both depend on the wall-clock `--timeout`, so the
+  numbers that discriminate between attributions are the ones least checkable.
+  Only greedy, which is deterministic, was reproduced exactly.
+
+  Genetic *sufficiency* was re-run independently and does reproduce: 0.0% in all
+  six configurations, with 4 of 4 valid counterfactuals for every one of the 30
+  inputs, no timeouts and no DiCE errors. Worth reading as confirmation but not
+  as a demanding test -- with 31 to 36 positions left free there is so much
+  headroom that the result is saturated, which is itself the finding: freezing
+  the top-5 or top-10 attributed positions does not come close to destroying a
+  counterfactual in a 41 bp window.
 - **Ledidi** beyond the rate comparison above: the per-counterfactual CSVs and
   the comparison table were not checked file by file.
-- **E4**, once it exists.
-- `src/e3_run.py` end to end. This pass reran `e3_metrics.py` over the
+- `src/e3_run.py` end to end. The December 4 pass reran `e3_metrics.py` over the
   committed counterfactuals but did not regenerate them, since the gradient
   method costs about 22 s per query over 50 queries per tier.
+
+E4's attribution step (`src/e4_attributions.py`) imports E2's functions
+unchanged, so `src/attributions.py` is exercised by both sections, and the
+assertion at its top refuses to run unless the model reproduces E3's recorded
+`p_seed1` to 1e-04. That guard is what the November 30 E2 run lacked, and it is
+worth copying into any script that reads a checkpoint.

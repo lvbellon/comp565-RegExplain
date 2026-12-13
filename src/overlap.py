@@ -48,7 +48,11 @@ def per_cf_rows(method, cfs, scores, attr, k, valid_only=True):
             continue
         assert all(WINDOW[0] <= p < WINDOW[1] for p in E), "edit outside the editable window"
         top = set(topk_window(scores[int(r["input_id"])], k).tolist())
-        n = len(E)
+        # DISTINCT positions. Greedy can revisit a position in a later round (A->C, then
+        # C->G), so edited_positions reads e.g. "67;67" for 4 of the 200 greedy CFs while
+        # the counterfactual differs from its input at one position. len() of the list
+        # would inflate min(k, n) and understate precision for exactly those CFs.
+        n = len(set(E))
         rows.append(dict(method=method, attribution=attr, k=k, input_id=int(r["input_id"]),
                          cf_id=int(r["cf_id"]), n_edits=n,
                          precision=len(top & set(E)) / min(k, n),
