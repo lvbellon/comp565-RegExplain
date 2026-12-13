@@ -203,20 +203,41 @@ survives and two get stronger, but the numbers move:
 | ISM vs DeepLIFT Spearman, median | 0.741 | 0.743 |
 | Reference sensitivity Spearman, median | 0.9469 | 0.9471 |
 | Median motif-AUPRC shift, uniform minus shuffled | exactly 0.0000 | exactly 0.0000 |
-| Paired Wilcoxon, ISM vs DeepLIFT AUPRC | p = 0.105 | p = 0.073 |
+| Paired Wilcoxon, ISM vs DeepLIFT AUPRC | p = 0.035 | p = 0.040 |
 | Multi-copy AUPRC, 2 copies: ISM / DeepLIFT | 0.646 / 0.612 | 0.634 / 0.612 |
 | Multi-copy AUPRC, 3 copies: ISM / DeepLIFT | 0.704 / 0.726 | 0.688 / 0.678 |
 | Top-copy-only AUPRC, both methods | exactly 1.000 | exactly 1.000 |
 
-The two that improve are the ones the report leans on. The AUPRC tie is now a
-tie in the other direction as well as in the test, which matches the claim
-better than a 0.008 lead for ISM did; and at three copies DeepLIFT no longer
-sits *above* ISM, so "both methods fall by the same amount, the loss is not
-ISM-specific" is now visible in the table instead of in spite of it.
+At three copies DeepLIFT no longer sits *above* ISM, so "both methods fall by
+the same amount, the loss is not ISM-specific" is now visible in the table
+instead of in spite of it.
 
-The Wilcoxon p was not computed by any script: it was worked out by hand and
-typed into the README, so it could not be checked or regenerated. It is now
-`motif_auprc_ism_vs_deeplift_wilcoxon` in `e2_summary.json`.
+### The Wilcoxon p in the README was wrong, for a separate reason
+
+It was not computed by any script: it was worked out by hand and typed in, so it
+could never be checked. It is now
+`motif_auprc_ism_vs_deeplift_wilcoxon` in `e2_summary.json` — and computing it
+properly changes the claim.
+
+The README reported "a tie on AUPRC, p = 0.10". At full precision the test gives
+**p = 0.035 on the old data and 0.040 on the new**, both favouring **ISM**. The
+checkpoint is not the variable; the arithmetic was. `e2_per_sequence.csv` is
+written with `float_format="%.6f"`, which turns 31 exact ties into 59, and
+Wilcoxon drops ties, so a test computed from that file loses power and returns
+0.073 (0.105 on the old data). `e2_report.py` now computes it from the
+full-precision arrays, before any rounding.
+
+The honest reading is not "a tie" but **negligible yet consistent**: the
+per-sequence difference averages 0.004 AUPRC, ISM wins 102 of 200 sequences, and
+on n = 200 paired samples that is detectable at p = 0.04 while meaning nothing
+against an IQR spanning 0.57 to 1.00. Note also that DeepLIFT's *median* is
+0.002 higher while the paired test favours ISM — median and signed-rank
+disagree in direction, which is what tiny consistent differences look like. The
+report should argue from the effect size, not the p-value.
+
+This cuts the other way from the project description, which has DeepLIFT well
+ahead (0.68 vs 0.47), so our departure from PDF 7.4 is larger than the README
+claimed, not smaller.
 
 Re-running E2 twice on this machine gave bit-identical metrics; only
 `seconds_per_sequence` moved, the same wall-clock caveat as `train_seconds`.

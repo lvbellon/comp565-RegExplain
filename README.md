@@ -145,9 +145,20 @@ writes `e2_summary.csv`, `e2_per_sequence.csv`, `deletion_curves.csv`,
 | Deletion AUC, median (lower better) | 0.304 | 0.276 | — | 0.424 |
 
 PDF Section 7.4 reports DeepLIFT beating ISM on motif AUPRC (0.68 vs 0.47) and
-ISM winning the deletion curve. We measure **a tie on AUPRC** (paired Wilcoxon
-p = 0.07, `motif_auprc_ism_vs_deeplift_wilcoxon` in `e2_summary.json`) and
-**DeepLIFT slightly ahead on the deletion curve**. Reference
+ISM winning the deletion curve. We measure **neither**: the AUPRC gap is
+**negligible but not a tie**, and it runs the other way from the handout.
+DeepLIFT's median is 0.002 higher, yet on the paired signed-rank test ISM wins
+102 of the 200 sequences and the test favours ISM at p = 0.040
+(`motif_auprc_ism_vs_deeplift_wilcoxon` in `e2_summary.json`). The median and
+the paired test disagree in direction because the per-sequence differences are
+tiny: mean 0.004 AUPRC against an IQR spanning 0.57 to 1.00. Report the effect
+size, not the p — at n = 200 a 0.004 difference is detectable and still means
+nothing. **DeepLIFT is slightly ahead on the deletion curve.**
+
+Do not compute this test from `e2_per_sequence.csv`: it is written at `%.6f`,
+which turns 31 exact ties into 59, and Wilcoxon drops ties, so the CSV gives a
+spuriously weak p = 0.073. `e2_report.py` computes it from the full-precision
+arrays. Reference
 sensitivity does reproduce: shuffled vs uniform agree at Spearman 0.947 and the
 median change in motif AUPRC is exactly 0.0000, so the reference choice does not
 matter here. ISM vs DeepLIFT agreement is Spearman 0.743 (IQR 0.674–0.789).
