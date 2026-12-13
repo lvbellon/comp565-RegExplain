@@ -340,7 +340,7 @@ or more per configuration, because one query takes about 80 s.
 * **Position scores** are those of E2, on P(bound): ISM = mean over the three alternative bases of
   P(original) minus P(mutant); DeepLIFT (Captum, Rescale) = sum of the four channel contributions,
   reference = average of 10 dinucleotide shuffles.
-* **precision@k** of a counterfactual with edited set E = |E ∩ top-k| / min(k, |E|). By default
+* **precision@k** of a counterfactual with edited set E (distinct positions) = |E ∩ top-k| / min(k, |E|). By default
   only valid (P(bound) >= 0.5) and unique counterfactuals are used, the same ones Table 3 of the
   report counts as valid; `python src/overlap.py --all-cfs` uses every returned row instead
   (`results/e4/overlap_summary_allcfs.csv` holds that earlier run). The random
