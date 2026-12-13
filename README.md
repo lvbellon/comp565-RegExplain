@@ -325,7 +325,8 @@ or more per configuration, because one query takes about 80 s.
 |---|---|
 | `results/e4/attr_{ism,deeplift}_queries.npy` | (50, 4, 101) attribution maps, rows follow `queries.csv` (H11) |
 | `results/e4/pos_{ism,deeplift}_queries.npy` | (50, 101) per-position scores used for the top-k |
-| `results/e4/overlap_summary.csv`, `overlap_per_cf.csv` | precision@k, control, 95% intervals |
+| `results/e4/overlap_summary.csv`, `overlap_per_cf.csv` | precision@k, control, 95% intervals (valid and unique CFs) |
+| `results/e4/overlap_summary_allcfs.csv` | same table over every returned CF (`--all-cfs`) |
 | `results/e4/overlap_precision.png` | overlap figure |
 | `results/e4/ns_runs/*.csv` | per input and configuration: allowed positions, CFs found, valid CFs, error, `rerun_timeout` |
 | `results/e4/necsuf_summary.csv` | necessity and sufficiency table (both `*_pct` and `*_base_pct`) |
@@ -339,7 +340,10 @@ or more per configuration, because one query takes about 80 s.
 * **Position scores** are those of E2, on P(bound): ISM = mean over the three alternative bases of
   P(original) minus P(mutant); DeepLIFT (Captum, Rescale) = sum of the four channel contributions,
   reference = average of 10 dinucleotide shuffles.
-* **precision@k** of a counterfactual with edited set E = |E ∩ top-k| / min(k, |E|). The random
+* **precision@k** of a counterfactual with edited set E (distinct positions) = |E ∩ top-k| / min(k, |E|). By default
+  only valid (P(bound) >= 0.5) and unique counterfactuals are used, the same ones Table 3 of the
+  report counts as valid; `python src/overlap.py --all-cfs` uses every returned row instead
+  (`results/e4/overlap_summary_allcfs.csv` holds that earlier run). The random
   control is exact, `max(k, |E|) / 41`, so it has no sampling noise. Means are taken per input
   first, then over inputs, with a 95% bootstrap interval over inputs.
 * **Necessity of S**: only the positions in S may change; reported as the share of inputs that

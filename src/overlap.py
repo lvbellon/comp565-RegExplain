@@ -15,6 +15,9 @@ so no sampling noise. A dense method (26 of 41 positions edited) has control 0.6
 a precision near it carries no signal. ALWAYS read precision next to the control, and
 read the difference (precision - control), which is what the figure shows.
 
+Counterfactuals: only valid (P(bound) >= 0.5) and unique ones by default, matching Table 3 of the
+report; --all-cfs reproduces the earlier run over every returned row.
+
 Per-input averages are taken first (the 4 CFs of one input are not independent), then
 the mean and a 95% bootstrap CI are taken over inputs.
 """
@@ -31,7 +34,13 @@ from e4_common import (E3_DIR, E4_DIR, METHODS, ATTRS, WINDOW, W, load_cfs, load
 KS = (5, 10)
 
 
-def per_cf_rows(method, cfs, scores, attr, k):
+def per_cf_rows(method, cfs, scores, attr, k, valid_only=True):
+    """One row per counterfactual. By default only VALID (P(bound) >= 0.5 under the seed-1
+    model) and UNIQUE (per input) counterfactuals are used, the same ones Table 3 of the
+    report counts as valid. --all-cfs keeps every returned row, including CFs that did not
+    flip the label (greedy stops when no substitution helps) and duplicates."""
+    if valid_only:
+        cfs = cfs[cfs.p_seed1 >= 0.5].drop_duplicates(subset=["input_id", "sequence"])
     rows = []
     for _, r in cfs.iterrows():
         E = r["edited"]
@@ -56,6 +65,8 @@ def main():
     ap.add_argument("--e3", default=E3_DIR)
     ap.add_argument("--e4", default=E4_DIR)
     ap.add_argument("--methods", nargs="+", default=list(METHODS))
+    ap.add_argument("--all-cfs", action="store_true",
+                    help="use every returned counterfactual, valid or not, duplicates included")
     args = ap.parse_args()
     os.makedirs(args.e4, exist_ok=True)
     pos = load_pos_scores(args.e4)
@@ -65,7 +76,7 @@ def main():
         cfs = load_cfs(m, args.e3)
         for a in ATTRS:
             for k in KS:
-                rows += per_cf_rows(m, cfs, pos[a], a, k)
+                rows += per_cf_rows(m, cfs, pos[a], a, k, valid_only=not args.all_cfs)
     per_cf = pd.DataFrame(rows)
     per_cf.to_csv(f"{args.e4}/overlap_per_cf.csv", index=False, float_format="%.6f")
 
