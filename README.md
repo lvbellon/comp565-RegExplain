@@ -432,6 +432,37 @@ by a few inputs. The pattern we expect to hold: ISM above random at top-5 in all
 DeepLIFT near random for the two DiCE methods, with greedy intermediate (60% vs 34% at top-5);
 sufficiency near 0 for every set.
 
+### Reproduce the Ledidi extension (Section 8)
+
+Ledidi optimises an output loss plus a weight `l` times the number of edited positions, so
+minimality sits in the loss rather than in a pruning step afterwards, and it samples hard one-hot
+sequences through a Gumbel-softmax instead of scoring a soft relaxation. The two rows labelled
+`Ledidi` in Table 3 of the report come from here. It runs on Tier 0 only, on the same 50 E3 query
+sequences, the same central 41 bp window and the same two models, scored with the same code that
+produced the DiCE rows (`e3_metrics.py`, imported rather than reimplemented).
+
+**Needs:** E1 and E3 outputs in place: `models/tier0_seed1.pt`, `models/tier0_seed2.pt`,
+`data/gata1_tier0.meme` (written by `simulate_tier0.py`) and
+`results/e3/tier0/queries.csv`. The second-seed model is required: transferability is
+measured against it. The run aborts if the local model does not reproduce E3's `p_seed1`,
+which is the check that keeps both sections on the same weights; `--allow-model-mismatch`
+overrides it, and the gap we measured was 5e-7.
+
+```bash
+python src/ledidi_ext.py --l 0.1     # Ledidi's default penalty
+python src/ledidi_ext.py --l 0.03    # the lower penalty
+```
+
+Each run writes `results/ext/ledidi_l<l>/` (the directory name follows `--l`; `--tag` or `--out`
+override it) containing `cfs_ledidi.csv`, `per_cf_ledidi.csv`, `ledidi_metrics.{csv,json}`,
+`comparison.csv` against the DiCE rows, `alignment_ledidi.png` and `run_config.json`, which
+records every parameter and the measured seconds per query.
+
+Defaults match the reported runs and need no flags: target 0.9, tau 1.0, learning rate 1,
+batch size 16, at most 1000 iterations, early stopping after 100 without improvement, k = 4,
+CPU, seed 700 (701 for the figure). Budget roughly 9 minutes per setting on a laptop CPU
+(10.6 and 9.1 seconds per query for `l = 0.1` and `l = 0.03`).
+
 ### Seeds
 
 | What | Seed |
@@ -447,6 +478,8 @@ sufficiency near 0 for every set.
 | E2 example sequence for `attribution_logo.png` | 569 |
 | E3 query inputs | 0 |
 | E4 (see the E4 seeds table above) | 565 |
+| Ledidi extension, counterfactual generation | 700 |
+| Ledidi extension, example sequence for `alignment_ledidi.png` | 701 |
 
 PDF Section 2 requires the second Tier 0 model to be trained on an
 *independently simulated* dataset, so model 2 uses both a different simulation
