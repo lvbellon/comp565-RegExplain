@@ -104,6 +104,27 @@ the `train.py` command above and committed here. `e1_summary.json` also gains
 `brier` and `calibration_gap` per model, the two calibration numbers quoted in
 the report, on any run that has `tier1_CTCF_K562.npz` present.
 
+The report gives the calibration as two numbers and the filter recovery as
+correlations, and points here for the plots behind them.
+
+**Calibration on the held-out test splits**, ten quantile bins against the
+diagonal. Brier score 0.094 on Tier 0 seed 1 and 0.040 on Tier 1; mean gap
+between predicted and observed positive frequency 0.033 and 0.019.
+
+![Calibration on the held-out test splits](results/e1/calibration.png)
+
+**First-layer filters closest to GATA1**, Tier 0 seed 1, beside the matrix that
+generated the data. Matching all 64 filters to it by Pearson correlation at the
+best offset gives a median of 0.934 (IQR 0.813 to 0.988) with a best filter at
+1.000. On Tier 1 against JASPAR MA0139.2 the median is 0.723 (IQR 0.588 to
+0.874) with a best of 0.969, lower as expected since real peaks also contain
+cofactor motifs and repeats a filter can spend itself on.
+
+![First-layer filters closest to GATA1, Tier 0 seed 1](results/e1/filters_tier0_seed1.png)
+
+The Tier 1 logos are in `results/e1/filters_tier1_seed1.png`, and the
+distribution of all 64 correlations per model in `filter_match_distribution.png`.
+
 
 ### Reproduce E2 (attributions)
 
