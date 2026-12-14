@@ -1,14 +1,13 @@
 # COMP 565 Fall 2026 Course Project: RegExplain
 
-Everything in this folder supports the project described in
-`COMP565_Fall2026_Course_Project_RegExplain.pdf`. **Read the PDF first.**
-Deadline: 15 December 2026.
+Everything in this folder supports the COMP 565 Fall 2026 course project
+described in the project handout, which is distributed through the course page
+and is not redistributed here.
 
 ## What is here
 
 | File | What it is |
 |---|---|
-| `COMP565_Fall2026_Course_Project_RegExplain.pdf` | The project description. Everything you need to do is in here. |
 | `tier1_CTCF_K562.npz` | The Tier 1 dataset. Real CTCF ChIP-seq peaks in K562, already processed. |
 | `tier1_CTCF_K562.meme` | The CTCF motif (JASPAR MA0139.2) in MEME format, for FIMO. |
 | `tier1_CTCF_K562.json` | Provenance: ENCODE accession, source URLs, counts, GC statistics. |
@@ -81,7 +80,7 @@ and is not evidence that something is wrong. Your Tier 0 numbers will be lower.
 ### Reproduce E1 and the shared models
 
 ```bash
-source ~/venvs/regexplain/bin/activate      # see AGENT_SETUP.md
+source .venv/bin/activate                   # see REPRODUCIBILITY.md
 bash run_e1.sh                              # ~10 min on a laptop CPU
 ```
 

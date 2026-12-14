@@ -120,7 +120,7 @@ project description forbids committing the Tier 1 `.npz`.
 - The README setup block did not state the minimum Python version. The pinned
   numpy, pandas, scikit-learn and scipy all require >= 3.11, so on an older
   interpreter the install fails during resolution with no obvious cause.
-- The clone URL in the team handoff pointed at a different repository.
+- The clone URL in our internal setup notes pointed at a different repository.
 
 ## Addendum, December 9: Ledidi does not reproduce across machines
 
