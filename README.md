@@ -97,6 +97,14 @@ bash run_e1.sh                              # ~10 min on a laptop CPU
 | Tier 1 model | `python src/train.py --tier 1 --seed 1 --out models/tier1_seed1.pt` | same, `tier1_seed1` |
 | E1 tables and figures | `python src/e1_report.py` | `results/e1/e1_metrics.csv`, `calibration.png`, `filters_*.png`, `filter_match_*.csv`, `e1_summary.json` |
 
+`e1_report.py` covers the three models it needs the training data for, so
+`e1_metrics.csv` holds three of the four rows of Table 1 in the report. The
+Tier 1 seed 2 row comes from `results/e1/tier1_seed2_metrics.json`, written by
+the `train.py` command above and committed here. `e1_summary.json` also gains
+`brier` and `calibration_gap` per model, the two calibration numbers quoted in
+the report, on any run that has `tier1_CTCF_K562.npz` present.
+
+
 ### Reproduce E2 (attributions)
 
 Needs `data/tier0.npz` and `models/tier0_seed1.pt` from the E1 step above. The
