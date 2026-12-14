@@ -532,14 +532,17 @@ batch size 16, at most 1000 iterations, early stopping after 100 without improve
 CPU, seed 700 (701 for the figure). Budget roughly 9 minutes per setting on a laptop CPU
 (10.6 and 9.1 seconds per query for `l = 0.1` and `l = 0.03`).
 
-Report Figure 5: one Tier 0 input drawn at random (seed 701) above its four Ledidi
-counterfactuals at `l = 0.03`, edits marked and FIMO hits annotated. Failures are
-shown, not filtered.
+Report Figure 5: one Tier 0 input above its four Ledidi counterfactuals at
+`l = 0.03`, edits marked and FIMO hits annotated. The input is drawn at random
+(seed 701) from those that yielded a valid counterfactual. Failures are shown,
+not filtered.
 
 ![Ledidi alignment, Tier 0, l = 0.03](results/ext/ledidi_l0.03/alignment_ledidi.png)
 
-The `l = 0.1` equivalent is in `results/ext/ledidi_l0.1/alignment_ledidi.png`. It is
-not in the report.
+The same at `l = 0.1`, Ledidi's default penalty, where the lower validity rate
+leaves a smaller pool to draw the example from.
+
+![Ledidi alignment, Tier 0, l = 0.1](results/ext/ledidi_l0.1/alignment_ledidi.png)
 
 ### Seeds
 
