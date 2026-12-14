@@ -123,6 +123,14 @@ def main():
             row["motif_information_bits"] = round(chk["information_content_bits"], 2)
         rows.append(row)
         cal.append((name, *calibration_curve(preds["y"], preds["p"], n_bins=10, strategy="quantile")))
+        # Calibration as two numbers, on the same quantile bins as the curve above.
+        y_t, p_t = preds["y"], preds["p"]
+        edges = np.quantile(p_t, np.linspace(0, 1, 11))
+        b = np.clip(np.digitize(p_t, edges[1:-1]), 0, 9)
+        row["brier"] = round(float(np.mean((p_t - y_t) ** 2)), 4)
+        row["calibration_gap"] = round(float(sum(
+            abs(p_t[b == i].mean() - y_t[b == i].mean()) * (b == i).sum()
+            for i in range(10) if (b == i).sum()) / len(p_t)), 4)
 
         # Layer-1 filters vs the known motif.
         _, _, (Xte, yte) = load_splits(tier, data)
