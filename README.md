@@ -148,7 +148,7 @@ writes `e2_summary.csv`, `e2_per_sequence.csv`, `deletion_curves.csv`,
 PDF Section 7.4 reports DeepLIFT beating ISM on motif AUPRC (0.68 vs 0.47) and
 ISM winning the deletion curve. We measure **neither**: the AUPRC gap is
 **negligible but not a tie**, and it runs the other way from the handout.
-DeepLIFT's median is 0.002 higher, yet on the paired signed-rank test ISM wins
+DeepLIFT's median is 0.001 higher, yet on the paired signed-rank test ISM wins
 102 of the 200 sequences and the test favours ISM at p = 0.040
 (`motif_auprc_ism_vs_deeplift_wilcoxon` in `e2_summary.json`). The median and
 the paired test disagree in direction because the per-sequence differences are
