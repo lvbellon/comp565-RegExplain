@@ -220,6 +220,26 @@ loss is the metric over-specifying, not the attribution failing — and it is
 visible directly in `attribution_logo.png`, where the first of three embedded
 instances receives no attribution from either method. This belongs in the
 discussion section as a limitation of motif AUPRC as an attribution metric.
+Figures in the report, plus the per-sequence distributions behind them.
+
+**Deletion curve** (report Figure 2a) and **a bound Tier 0 sequence as a logo
+scaled by attribution** with the planted GATA1 positions marked (Figure 2b).
+
+![Deletion curve](results/e2/deletion.png)
+
+![Attribution logo for a bound Tier 0 sequence](results/e2/attribution_logo.png)
+
+Per-sequence distributions, not in the report: motif AUPRC, ISM/DeepLIFT
+agreement, reference sensitivity, and AUPRC against the number of planted copies.
+
+![Motif AUPRC per sequence](results/e2/motif_auprc.png)
+
+![ISM versus DeepLIFT agreement](results/e2/agreement.png)
+
+![Reference sensitivity](results/e2/reference_sensitivity.png)
+
+![Motif AUPRC by number of planted copies](results/e2/motif_copies.png)
+
 ### Reproduce E3 (counterfactuals)
 
 ```bash
@@ -272,6 +292,18 @@ originals start closer to threshold and a couple of edits push them over. The
 Tier 0 background (A/C/G/T = 0.3/0.2/0.2/0.3) has no relationship to GATA1.
 This is a limitation of dinucleotide-shuffled negatives as a *counterfactual*
 testbed, and belongs in the discussion section.
+
+Report Figure 3: two Tier 0 inputs drawn at random (seed 0), each above its
+valid counterfactuals, edits marked and FIMO hits annotated. The genetic panel
+is not in the report.
+
+![DiCE gradient alignment, Tier 0](results/e3/tier0/alignment_gradient.png)
+
+![Greedy alignment, Tier 0](results/e3/tier0/alignment_greedy.png)
+
+![DiCE genetic alignment, Tier 0](results/e3/tier0/alignment_genetic.png)
+
+The Tier 1 equivalents are in `results/e3/tier1/`.
 
 ### Reproduce E4 (where attributions and counterfactuals meet)
 
@@ -460,6 +492,14 @@ machine speed through the time limits, so re-running genetic or gradient can mov
 by a few inputs. The pattern we expect to hold: ISM above random at top-5 in all three methods;
 DeepLIFT near random for the two DiCE methods, with greedy intermediate (60% vs 34% at top-5);
 sufficiency near 0 for every set.
+
+Report Figure 4: necessity (top row) and sufficiency (bottom row) of the top-k
+positions by ISM, by DeepLIFT, and of k random positions. Error bars are 95%
+Wilson intervals. The overlap precision plot is not in the report.
+
+![Necessity and sufficiency](results/e4/necsuf.png)
+
+![Edit-attribution overlap precision](results/e4/overlap_precision.png)
 
 ### Reproduce the Ledidi extension (Section 8)
 
