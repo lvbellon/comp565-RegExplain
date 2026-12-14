@@ -38,6 +38,36 @@ used the Windows virtualenv referred to in `.gitignore`; this pass ran on macOS
 bit-identical outcome is therefore cross-platform, which is the property that
 matters for a grader on unknown hardware.
 
+## Data and model specification
+
+Moved here from Section 2 of the report, which states the design rationale and
+the properties that bound its interpretation; the exact parameters are below.
+Everything here is produced by `src/simulate_tier0.py`, `src/data.py` and
+`src/train.py`, and all of it is reproduced by the commands in the next section.
+
+**Tier 0 generation.** 10,000 sequences of length 101, half positive. Background
+bases drawn independently from (p_A, p_C, p_G, p_T) = (0.3, 0.2, 0.2, 0.3). Each
+positive receives one, two or three GATA1 instances, the count drawn uniformly,
+at non-overlapping random starts on the forward strand; each instance is sampled
+from the seven-position matrix in Section 3 of the project PDF (consensus
+TGATAAG). Negatives are background only. Exact start positions are retained and
+are what the E2 motif mask and the E3 "motif genuinely absent before the edit"
+claim rest on. Split 80/10/10, stratified by label.
+
+**Tier 1 acquisition.** The 20,000 strongest peaks by signal from ENCODE
+`ENCFF042WXA`, preferring the conservative IDR call, each taken as 101 bp of hg38
+centred on the reported summit. Negatives are Altschul-Erikson
+dinucleotide-preserving shuffles of the positives, one per positive.
+
+**Tier 1 splits.** By chromosome, fixed for the whole project: chr1 and chr2 test
+(7,438 sequences), chr8 and chr9 validation (3,174), the remainder train
+(29,388). A shuffled negative inherits its source chromosome, so a peak and its
+own shuffle are never separated.
+
+**Training.** Adam at 1e-3, weight decay 0.01, no dropout, batch size 128, at
+most 60 epochs, early stopping on validation AUROC after five epochs without
+improvement, CPU only. Architecture is given in full in Section 2 of the report.
+
 ## Commands
 
 ```bash
